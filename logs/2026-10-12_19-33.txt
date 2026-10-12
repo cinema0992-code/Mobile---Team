@@ -1,0 +1,48 @@
+========================================
+변경 로그
+========================================
+날짜·시간 : 2026-10-12 19:33
+작성자    : 평기화 (커밋 0511792, 이 로그는 19:51에 사후 작성)
+커밋 제목 : 고스트 테이블 Android 앱 초기 버전 (XML 레이아웃)
+            → 예시 UI대로 수업 자료를 토대로 제작
+AI 사용   : Claude - 프로젝트 전체 초안 작성 (예시 UI 분석, XML·Kotlin 코드 생성), 빌드 확인
+
+[변경 이유]
+- 예시 UI(Jetpack Compose)는 수업 범위 밖이라, 같은 화면 흐름을 수업 자료(Ch1~9) 방식으로 다시 만듦
+  (XML 레이아웃 · 뷰 바인딩 · 리소스 분리 · 이벤트 리스너)
+
+[변경 내용]
+1. 프로젝트 설정
+   - Test_1 프로젝트와 같은 버전으로 생성 (AGP 9.4.1, Gradle 9.6.0, compileSdk/targetSdk 37, minSdk 24)
+   - app/build.gradle.kts: 패키지 com.pgh.ghosttable, viewBinding 켬
+   - gradle.properties: 한글 경로 빌드를 위해 android.overridePathCheck=true
+   - AndroidManifest.xml: 액티비티 5개 등록 (시작 = TitleActivity), 세로 고정
+2. data/ (화면과 분리된 데이터·규칙)
+   - Models.kt: Player, Seat, RoomInfo, GameSession 등 data class / enum
+   - GameData.kt: 샘플 방 목록, 직업 설명, AI 대사, 뽑기 아이템
+   - Rules.kt: 역할 배정(6~10인), 방출 투표, 승패 판정, 뽑기 확률(65/30/5, 80회 천장)
+   - AppState.kt: 프로필·설정·대기실·게임 상태 (object 싱글톤)
+3. ui/ (화면별 폴더, 액티비티 1개 + 레이아웃)
+   - title/TitleActivity: 타이틀 + 로그인 시트(게스트 → 성별·닉네임 → 접속 중)
+   - lobby/LobbyActivity: 홈 · 게임방 · 뽑기 3페이지, 좌우 스와이프, 방 만들기/코드 입장/확률 시트, 뽑기 연출
+   - room/WaitingRoomActivity: 자리 4열 격자, 방장 AI 추가·삭제·채우기, 준비/시작
+   - role/RoleActivity: 신원 판독 → 진영 공개 → 직업 카드 → 전원 확인 대기
+   - game/GameActivity: 낮 토론 채팅(60초 타이머, AI 발언, 마피아 채팅) → 방출 투표 → 결과
+   - common/: UiUtils(dp 변환, show, toast 등), SettingsSheet(설정 시트 공용 처리)
+4. res/
+   - layout 24개 (activity_ / page_ / sheet_ / overlay_ / item_)
+   - values: colors, strings(화면 글자 전부), dimens, styles(상속), themes
+   - drawable: shape·selector·gradient 배경, 캐릭터 이미지(drawable-nodpi)
+   - color: 상태별 글자색 selector / anim: blink, scan
+5. README.md: 실행 방법, 폴더 구조, 수업 내용 ↔ 코드 위치 대응표
+
+[확인 방법]
+- ./gradlew assembleDebug 성공 (경고·에러 없음)
+- 에뮬레이터(Medium Phone API 37) 설치·실행: 로그인, 게임방 목록, 뽑기, 대기실 화면 정상, 크래시 로그 없음
+- 역할 배정·인게임 화면은 직접 조작 확인 못 함
+
+[남은 문제 / 다음 할 일]
+- 밤 행동, 대표 선출, 증강 3택1 미구현
+- 목록은 RecyclerView 대신 LinearLayout (수업 진도 후 교체)
+- 상태는 AppState object → ViewModel·Firebase 연동 예정
+- 디자인 글꼴(Orbitron, IBM Plex Sans KR) 미적용

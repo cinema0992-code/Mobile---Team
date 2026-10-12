@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    대기실 자리 한 칸. 사람이 있으면 filled, 비어 있으면 empty 를 보여 준다.
+    [Ch7 FrameLayout] 태그·삭제 표시를 캐릭터 그림 위에 겹쳐 놓는다.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="0dp"
+    android:layout_height="104dp"
+    android:background="@drawable/bg_slot">
+
+    <!-- 빈 자리 -->
+    <LinearLayout
+        android:id="@+id/empty"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/txtPlus"
+            style="@style/Text.Display.Number"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/plus"
+            android:textColor="@color/cyan"
+            android:textSize="18sp" />
+
+        <TextView
+            android:id="@+id/txtEmpty"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textSize="11sp" />
+    </LinearLayout>
+
+    <!-- 사람이 있는 자리 -->
+    <LinearLayout
+        android:id="@+id/filled"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingHorizontal="4dp"
+        android:paddingBottom="7dp">
+
+        <ImageView
+            android:id="@+id/imgCharacter"
+            android:layout_width="wrap_content"
+            android:layout_height="58dp"
+            android:adjustViewBounds="true"
+            android:contentDescription="@null" />
+
+        <TextView
+            android:id="@+id/txtName"
+            style="@style/Text.Body"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/txtSub"
+            style="@style/Text.Caption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textSize="9sp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/txtTag"
+        style="@style/Text.Display"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_margin="6dp"
+        android:background="@drawable/bg_tag"
+        android:letterSpacing="0.08"
+        android:paddingHorizontal="4dp"
+        android:paddingVertical="2dp"
+        android:textSize="8sp" />
+
+    <TextView
+        android:id="@+id/txtRemove"
+        android:layout_width="18dp"
+        android:layout_height="18dp"
+        android:layout_gravity="top|end"
+        android:layout_margin="5dp"
+        android:background="@drawable/bg_circle_line"
+        android:gravity="center"
+        android:text="@string/close"
+        android:textColor="@color/sub"
+        android:textSize="12sp" />
+</FrameLayout>

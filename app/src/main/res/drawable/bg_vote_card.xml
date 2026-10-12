@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [Ch9 selector] 투표 카드 (선택 = 마젠타) -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_selected="true">
+        <shape
+            android:shape="rectangle">
+            <solid android:color="@color/mag_soft" />
+            <stroke android:width="1.5dp" android:color="@color/mag" />
+            <corners android:radius="12dp" />
+        </shape>
+    </item>
+    <item>
+        <shape
+            android:shape="rectangle">
+            <solid android:color="@color/panel" />
+            <stroke android:width="1.5dp" android:color="@color/line" />
+            <corners android:radius="12dp" />
+        </shape>
+    </item>
+</selector>

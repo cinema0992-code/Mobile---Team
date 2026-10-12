@@ -1,0 +1,284 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    [Ch9 values] 화면 글자는 모두 여기서 관리한다. (파일명이 아니라 name 으로 찾는다)
+    XML: @string/title_start   Kotlin: getString(R.string.title_start)
+    %1$s · %1$d 는 코드에서 채워 넣는 자리 → getString(R.string.toast_welcome, nick)
+-->
+<resources>
+    <string name="app_name">고스트 테이블</string>
+
+    <!-- 공통 -->
+    <string name="close">×</string>
+    <string name="confirm">확인</string>
+    <string name="version">VER 0.1.0</string>
+    <string name="team_pgh">TEAM PGH</string>
+    <string name="settings">설정</string>
+
+    <!-- 01 타이틀 -->
+    <string name="title_kicker">NEON CITY · SECTOR 7</string>
+    <string name="title_en">GHOST TABLE</string>
+    <string name="title_ko">고스트 테이블</string>
+    <string name="title_tagline">“같은 얼굴, 다른 진실.”</string>
+    <string name="title_start">터치를 눌러 시작!</string>
+    <string name="title_start_en">TOUCH TO START</string>
+
+    <!-- 02 로그인 -->
+    <string name="login_kicker">CITIZEN LOGIN</string>
+    <string name="login_title">로그인</string>
+    <string name="login_desc">네온시티 제7구역에 오신 것을 환영합니다.</string>
+    <string name="login_guest">게스트로 시작하기</string>
+    <string name="login_google">Google 계정으로 로그인</string>
+    <string name="login_guest_note">게스트 계정은 기기 변경 시 전적이 유지되지 않습니다.</string>
+    <string name="login_nick_title">시민 등록</string>
+    <string name="login_nick_desc">네온시티에서 사용할 이름과 외형을 정하세요.</string>
+    <string name="login_loading_title">접속 중</string>
+    <string name="login_loading_desc">잠시만 기다려주세요.</string>
+    <string name="login_syncing">SYNCING CITIZEN DATA</string>
+    <string name="male_en">MALE</string>
+    <string name="female_en">FEMALE</string>
+    <string name="male_ko">남성</string>
+    <string name="female_ko">여성</string>
+    <string name="nick_label">닉네임 (2–10자, 한글·영문·숫자)</string>
+    <string name="nick_hint">닉네임 입력</string>
+    <string name="nick_ok">사용 가능한 닉네임입니다.</string>
+    <string name="nick_short">2자 이상 입력해주세요.</string>
+    <string name="nick_invalid">특수문자·공백은 사용할 수 없어요.</string>
+    <string name="login_enter">네온시티 입장</string>
+    <string name="toast_welcome">%1$s님, 환영합니다!</string>
+
+    <!-- 설정 시트 -->
+    <string name="settings_bgm">배경음</string>
+    <string name="settings_sfx">효과음</string>
+    <string name="settings_vibrate">진동</string>
+    <string name="settings_voice">음성 채팅</string>
+    <string name="settings_open_mic">오픈 마이크</string>
+    <string name="settings_ptt">푸시투톡</string>
+    <string name="settings_force_team">역할 배정 테스트 · 내 진영 고정</string>
+    <string name="team_random">랜덤</string>
+    <string name="team_citizen">시민</string>
+    <string name="team_mafia">마피아</string>
+    <string name="settings_language">언어 · 한국어</string>
+    <string name="settings_version">버전 0.1.0</string>
+
+    <!-- 로비 공통 -->
+    <string name="level">Lv.12</string>
+    <string name="nav_home_en">HOME</string>
+    <string name="nav_home">홈</string>
+    <string name="nav_rooms_en">ROOMS</string>
+    <string name="nav_rooms">게임방</string>
+    <string name="nav_gacha_en">GACHA</string>
+    <string name="nav_gacha">뽑기</string>
+
+    <!-- 03 홈 -->
+    <string name="home_citizen_id">CITIZEN ID · S7</string>
+    <string name="home_badge">블랙아웃 생존자</string>
+    <string name="home_main_job">주 직업</string>
+    <string name="home_main_job_value">보안 요원</string>
+    <string name="home_exp">EXP</string>
+    <string name="home_exp_value">1,240 / 2,000</string>
+    <string name="stat_play">플레이</string>
+    <string name="stat_rate">승률</string>
+    <string name="stat_citizen_win">시민 승</string>
+    <string name="stat_mafia_win">마피아 승</string>
+    <string name="home_play">PLAY</string>
+    <string name="home_find_room">게임방 찾기</string>
+    <string name="home_swipe_hint">← 밀어서 게임방 · 뽑기 →</string>
+
+    <!-- 04 게임방 -->
+    <string name="rooms_title">게임방</string>
+    <string name="rooms_count">%1$d ROOMS</string>
+    <string name="rooms_quick_en">QUICK</string>
+    <string name="rooms_quick">빠른 입장</string>
+    <string name="rooms_new_en">NEW</string>
+    <string name="rooms_new">방 만들기</string>
+    <string name="rooms_code_en">CODE</string>
+    <string name="rooms_code">코드 입장</string>
+    <string name="filter_all">전체</string>
+    <string name="filter_waiting">대기중</string>
+    <string name="filter_public">공개방만</string>
+    <string name="room_locked">비밀방</string>
+    <string name="room_playing">게임 중</string>
+    <string name="room_full">정원 마감</string>
+    <string name="room_waiting">대기 중</string>
+    <string name="room_people">%1$d/%2$d</string>
+    <string name="room_code_tag">#%1$s</string>
+    <string name="toast_room_playing">진행 중인 방입니다. 관전은 다음 버전에서 지원돼요.</string>
+    <string name="toast_room_full">정원이 가득 찼습니다.</string>
+    <string name="toast_no_room">들어갈 수 있는 방이 없습니다.</string>
+
+    <!-- 방 만들기 · 코드 입장 시트 -->
+    <string name="create_title">방 만들기</string>
+    <string name="create_name_label">방 제목</string>
+    <string name="create_name_default">초보 환영 · 마이크 자유</string>
+    <string name="create_capacity">최대 인원</string>
+    <string name="create_public">공개방</string>
+    <string name="create_private">비밀방</string>
+    <string name="create_note">6~10인 · 판당 15~25분 · 6인부터 시작 가능</string>
+    <string name="minus">−</string>
+    <string name="plus">+</string>
+    <string name="code_title">코드로 입장</string>
+    <string name="code_desc">친구에게 받은 6자리 방 코드를 입력하세요.</string>
+    <string name="code_hint">A1B2C3</string>
+    <string name="code_enter">입장하기</string>
+    <string name="code_error_format">6자리 영문·숫자 코드를 입력하세요.</string>
+    <string name="code_error_not_found">존재하지 않는 방 코드입니다. (예: P9D4ZL)</string>
+
+    <!-- 05 뽑기 -->
+    <string name="gacha_title">뽑기</string>
+    <string name="gacha_en">IMPLANT LAB</string>
+    <string name="gacha_rates">확률 정보</string>
+    <string name="gacha_pickup">PICK UP</string>
+    <string name="gacha_banner_title">블랙아웃 러너 의상</string>
+    <string name="gacha_banner_desc">특별 등급 의상·칭호가 포함된 한정 뽑기</string>
+    <string name="gacha_banner_time">D-6 · 23:14</string>
+    <string name="gacha_pity_label">특별 확정까지</string>
+    <string name="gacha_pity">%1$d회</string>
+    <string name="gacha_rate_common" formatted="false">일반 65%</string>
+    <string name="gacha_rate_rare" formatted="false">희귀 30%</string>
+    <string name="gacha_rate_special" formatted="false">특별 5%</string>
+    <string name="gacha_dot">  ·  </string>
+    <string name="gacha_pull_one">1회 뽑기</string>
+    <string name="gacha_pull_one_cost">100</string>
+    <string name="gacha_pull_ten">10회 뽑기</string>
+    <string name="gacha_pull_ten_cost">900 · 희귀 1개 확정</string>
+    <string name="gacha_decoding">DECODING…</string>
+    <string name="gacha_skip">건너뛰기</string>
+    <string name="gacha_result_en">RESULT</string>
+    <string name="gacha_result">뽑기 결과</string>
+    <string name="gacha_again_one">1회 더</string>
+    <string name="gacha_again_ten">10회 더</string>
+    <string name="toast_no_coins">코인이 부족합니다.</string>
+    <string name="rates_common">일반 — 이모트·SD 모션</string>
+    <string name="rates_rare">희귀 — 신분증 스킨·칭호</string>
+    <string name="rates_special">특별 — 한정 의상</string>
+    <string name="rates_common_value" formatted="false">65%</string>
+    <string name="rates_rare_value" formatted="false">30%</string>
+    <string name="rates_special_value" formatted="false">5%</string>
+    <string name="rates_note">80회 내 특별 미획득 시 80회째 특별 확정. 외형 아이템 전용 — 게임 능력·증강에는 영향 없음.</string>
+
+    <!-- 04-1 대기실 -->
+    <string name="room_leave">← 나가기</string>
+    <string name="room_code">CODE %1$s</string>
+    <string name="room_fill_ai">빈자리 AI로 채우기</string>
+    <string name="room_clear_ai">AI 비우기</string>
+    <string name="room_ai_hint">빈 칸을 눌러 AI를 1명씩 추가하고, AI 칸을 누르면 뺍니다. AI 표시는 대기실에서만 보이고, 게임이 시작되면 무작위 닉네임 속에 섞입니다.</string>
+    <string name="room_chat">LOBBY CHAT</string>
+    <string name="room_chat_1_name">neon_kim</string>
+    <string name="room_chat_1">6명 모이면 바로 시작해요</string>
+    <string name="room_chat_2_name">유령7호</string>
+    <string name="room_chat_2">마이크 켜고 하실 분?</string>
+    <string name="room_joined">%1$s 님이 입장했습니다.</string>
+    <string name="room_ai_count">AI 플레이어 %1$d명이 참가 중입니다.</string>
+    <string name="room_start">게임 시작 (%1$d명)</string>
+    <string name="room_start_wait">게임 시작 · %1$d/6</string>
+    <string name="room_ready">준비 완료</string>
+    <string name="room_ready_cancel">준비 취소</string>
+    <string name="slot_add_ai">AI 추가</string>
+    <string name="slot_empty">빈 자리</string>
+    <string name="slot_me">나</string>
+    <string name="slot_host">방장</string>
+    <string name="slot_player">플레이어</string>
+    <string name="tag_ai">AI</string>
+    <string name="tag_host">HOST</string>
+    <string name="tag_you">YOU</string>
+    <string name="tag_ready">READY</string>
+    <string name="tag_team">TEAM</string>
+    <string name="toast_need_players">6명 이상이어야 시작할 수 있어요. 빈자리를 AI로 채워보세요. (%1$d/6)</string>
+    <string name="toast_waiting_more">방장이 %1$d명을 더 기다리고 있어요.</string>
+    <string name="toast_no_empty">빈자리가 없습니다.</string>
+    <string name="toast_ai_joined">AI %1$d명이 입장했습니다.</string>
+    <string name="toast_host_started">방장이 게임을 시작했습니다.</string>
+
+    <!-- 06 역할 배정 -->
+    <string name="role_scan">IDENTITY SCAN</string>
+    <string name="role_scan_desc">방출기 판독 프로토콜 가동 중\n%1$d명의 신원과 직업을 배정하고 있습니다</string>
+    <string name="role_citizen_en">HUMAN · CITIZEN</string>
+    <string name="role_zealot_en">HUMAN TRAITOR · MAFIA</string>
+    <string name="role_robot_en">ROGUE ANDROID · MAFIA</string>
+    <string name="role_citizen">당신은 시민입니다</string>
+    <string name="role_zealot">당신은 인간 내통자입니다</string>
+    <string name="role_robot">당신은 로봇입니다</string>
+    <string name="role_citizen_desc">네온시티 제7구역의 인간. 사람들 속에 숨은 로봇을 찾아 방출기로 보내세요.</string>
+    <string name="role_zealot_desc">로봇 편에 선 인간. 판독기는 당신을 인간으로 읽습니다.</string>
+    <string name="role_robot_desc">인간의 얼굴을 한 로그 안드로이드. 블랙아웃이 오면 움직이세요.</string>
+    <string name="role_tap">터치하여 직업 확인</string>
+    <string name="role_tap_en">TAP TO REVEAL</string>
+    <string name="role_card">ROLE CARD</string>
+    <string name="role_secret">다른 사람에게 보여주지 마세요</string>
+    <string name="role_team_citizen">시민 진영</string>
+    <string name="role_team_mafia">마피아 진영</string>
+    <string name="role_ability">능력</string>
+    <string name="role_note">특징</string>
+    <string name="role_nick">이번 판 닉네임</string>
+    <string name="role_win">승리 조건</string>
+    <string name="role_win_citizen">로봇(광신도 포함) 전원 방출</string>
+    <string name="role_win_mafia">정체를 숨기고 시민 제거</string>
+    <string name="role_teammates">TEAMMATES · 마피아 채팅 참여</string>
+    <string name="role_confirm">확인했습니다</string>
+    <string name="role_waiting_en">WAITING FOR PLAYERS</string>
+    <string name="role_ready_en">DAY 1 · READY</string>
+    <string name="role_waiting">다른 플레이어가 역할을 확인하는 중</string>
+    <string name="role_ready">1일차 낮이 시작됩니다</string>
+    <string name="role_progress">%1$d / %2$d</string>
+    <string name="role_enter_game">게임 입장</string>
+    <string name="role_reassign">다시 배정해보기</string>
+
+    <!-- 07 인게임 -->
+    <string name="game_day_discussion">DAY %1$d · DISCUSSION</string>
+    <string name="game_day_vote">DAY %1$d · VOTE</string>
+    <string name="game_day_title">%1$d일차 낮 토론 · 생존 %2$d</string>
+    <string name="game_vote_title">방출 투표</string>
+    <string name="game_timer">0:%1$02d</string>
+    <string name="game_timer_none">—</string>
+    <string name="game_my_role">MY ROLE</string>
+    <string name="game_role_toast">%1$s · %2$s — %3$s</string>
+    <string name="game_out">OUT</string>
+    <string name="game_tab_all">전체 채팅</string>
+    <string name="game_tab_mafia">마피아 채팅</string>
+    <string name="game_hint_chat">토론 메시지를 입력하세요</string>
+    <string name="game_hint_mafia">팀에게만 보이는 메시지</string>
+    <string name="game_hint_dead">방출된 플레이어는 관전만 가능합니다</string>
+    <string name="game_send">전송</string>
+    <string name="game_chat_count">%1$d/80</string>
+    <string name="game_me_suffix">%1$s (나)</string>
+    <string name="game_broadcast_label">SECTOR 7 BROADCAST · 구역 관제 방송</string>
+    <string name="game_system_label">SYSTEM</string>
+    <string name="game_mafia_channel_label">MAFIA CHANNEL</string>
+    <string name="game_mafia_channel">마피아 전용 채널입니다. 로봇·광신도만 볼 수 있습니다.</string>
+    <string name="game_broadcast">구역 관제 방송 — 제7구역에 로그 안드로이드 잠입이 확인되었습니다. 추정 개체 수 %1$d.</string>
+    <string name="game_day_start_first">1일차 낮이 밝았습니다. 토론 시간은 60초입니다. 발언은 한 번에 80자까지 가능합니다.</string>
+    <string name="game_night_passed">%1$d일차 밤 · 블랙아웃이 지나갔습니다. (밤 행동 화면은 다음 단계에서 구현)</string>
+    <string name="game_day_start">%1$d일차 낮이 밝았습니다. 토론 시간은 60초입니다.</string>
+    <string name="game_vote_desc">방출기로 보낼 사람을 고르세요. 최다 득표자가 방출되고, 동률이면 방출기가 가동되지 않습니다.</string>
+    <string name="game_abstain">기권</string>
+    <string name="game_vote_for">%1$s 님에게 투표</string>
+    <string name="game_vote_pick">대상을 선택하세요</string>
+    <string name="game_vote_dead">관전 중 · 결과 보기</string>
+    <string name="toast_pick_target">투표할 대상을 선택하거나 기권하세요.</string>
+
+    <!-- 결과 -->
+    <string name="result_eject_en">EJECTION · 방출기 가동</string>
+    <string name="result_none_en">NO EJECTION</string>
+    <string name="result_who">%1$s 님은…</string>
+    <string name="result_tie">최다 득표 동률</string>
+    <string name="result_none">방출기가 가동되지 않았습니다.</string>
+    <string name="result_robot">로봇이었습니다.</string>
+    <string name="result_human">인간이었습니다.</string>
+    <string name="result_votes">득표 %1$d표</string>
+    <string name="result_abstain">기권 %1$d</string>
+    <string name="result_me_out">당신이 방출되었습니다</string>
+    <string name="result_citizen_win">시민 진영 승리 — 로봇 전원 방출</string>
+    <string name="result_mafia_win">마피아 진영 승리</string>
+    <string name="result_next">밤으로 → %1$d일차</string>
+    <string name="result_to_room">대기실로</string>
+    <string name="result_to_lobby">로비로 나가기</string>
+    <!-- 아이콘 글자 -->
+    <string name="icon_settings">⚙</string>
+    <string name="arrow_right">→</string>
+    <string name="google_g">G</string>
+    <string name="gacha_logo">GT</string>
+    <string name="stat_play_value">48</string>
+    <string name="stat_rate_value" formatted="false">56%</string>
+    <string name="stat_citizen_win_value">18</string>
+    <string name="stat_mafia_win_value">9</string>
+</resources>

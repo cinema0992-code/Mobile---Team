@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 원형 그라데이션 (역할 공개 배경) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient
+        android:type="radial"
+        android:gradientRadius="420dp"
+        android:startColor="#5522D3EE"
+        android:endColor="#0022D3EE" />
+</shape>

@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 04-1 대기실 — 자리 4칸씩 격자 배치, 방장은 빈자리를 AI 로 채울 수 있음 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:padding="@dimen/screen_padding">
+
+        <!-- 상단: 나가기 · 방 이름 · 인원 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/btnLeave"
+                android:layout_width="wrap_content"
+                android:layout_height="@dimen/icon_button"
+                android:background="@drawable/btn_outline"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:paddingHorizontal="12dp"
+                android:text="@string/room_leave"
+                android:textColor="@color/text"
+                android:textSize="13sp" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/txtRoomName"
+                    style="@style/Text.Body.Bold"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textSize="16sp" />
+
+                <TextView
+                    android:id="@+id/txtRoomCode"
+                    style="@style/Text.Display.Label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:letterSpacing="0.15"
+                    android:textColor="@color/muted" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/txtCount"
+                style="@style/Text.Display.Number"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="16sp" />
+        </LinearLayout>
+
+        <!-- [Ch7 GridLayout] 자리를 4열 격자로. item_slot.xml 을 코드에서 추가한다 -->
+        <GridLayout
+            android:id="@+id/slotGrid"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:columnCount="4" />
+
+        <!-- 방장 전용 -->
+        <LinearLayout
+            android:id="@+id/hostTools"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/btnFillAi"
+                    style="@style/Button.Gt"
+                    android:layout_width="0dp"
+                    android:layout_height="@dimen/button_height_small"
+                    android:layout_weight="1"
+                    android:background="@drawable/btn_cyan_ghost"
+                    android:text="@string/room_fill_ai"
+                    android:textColor="@color/cyan"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/btnClearAi"
+                    style="@style/Button.Gt.Outline.Small"
+                    android:layout_width="96dp"
+                    android:layout_marginStart="8dp"
+                    android:text="@string/room_clear_ai" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/Text.Caption.Dim"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/room_ai_hint"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <!-- 대기실 채팅 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="12dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_panel"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <TextView
+                style="@style/Text.Display.Label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:letterSpacing="0.22"
+                android:text="@string/room_chat"
+                android:textColor="@color/muted"
+                android:textSize="9sp" />
+
+            <LinearLayout style="@style/LobbyChatLine">
+                <TextView style="@style/LobbyChatLine.Name" android:text="@string/room_chat_1_name" />
+                <TextView style="@style/LobbyChatLine.Text" android:text="@string/room_chat_1" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/LobbyChatLine">
+                <TextView style="@style/LobbyChatLine.Name" android:text="@string/room_chat_2_name" />
+                <TextView style="@style/LobbyChatLine.Text" android:text="@string/room_chat_2" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/txtJoined"
+                style="@style/Text.Body"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:textColor="@color/dim"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/txtAiCount"
+                style="@style/Text.Body"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:textColor="@color/cyan_light"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <!-- 방장: 게임 시작 / 참가자: 준비 완료 -->
+        <TextView
+            android:id="@+id/btnMain"
+            style="@style/Button.Gt"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/button_height_large"
+            android:layout_marginTop="12dp"
+            android:textSize="17sp" />
+    </LinearLayout>
+</LinearLayout>

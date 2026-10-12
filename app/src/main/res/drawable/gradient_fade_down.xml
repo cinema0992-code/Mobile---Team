@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [Ch9 gradient] 위(옅음) → 아래(진함) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient
+        android:angle="270"
+        android:startColor="#330B1120"
+        android:centerColor="#8C0B1120"
+        android:endColor="@color/title_bg" />
+</shape>

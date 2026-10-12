@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    03·04·05 로비 — 상단 바 + 페이지 3개(홈·게임방·뽑기) + 하단 탭
+    페이지 3개는 FrameLayout 에 겹쳐 두고 하나만 보이게 한다. 좌우로 밀면 페이지가 바뀐다. [Ch8 터치 이벤트]
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <!-- ===== 상단 바: 아바타 · 레벨 · 닉네임 · 재화 · 설정 ===== -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="10dp">
+
+            <ImageView
+                android:id="@+id/imgAvatar"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:background="@drawable/bg_avatar_male"
+                android:contentDescription="@null"
+                android:padding="1.5dp"
+                android:scaleType="centerCrop"
+                android:src="@drawable/male_sd" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="bottom"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/Text.Display.Number"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/level"
+                        android:textColor="@color/cyan"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/txtNick"
+                        style="@style/Text.Body.Bold"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:ellipsize="end"
+                        android:maxLines="1" />
+                </LinearLayout>
+
+                <ProgressBar
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="5dp"
+                    android:layout_marginTop="4dp"
+                    android:max="100"
+                    android:progress="62"
+                    android:progressBackgroundTint="@color/disabled"
+                    android:progressTint="@color/cyan" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:gravity="end"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="22dp"
+                    android:background="@drawable/bg_pill"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="9dp">
+
+                    <View
+                        android:layout_width="8dp"
+                        android:layout_height="8dp"
+                        android:background="@drawable/bg_diamond"
+                        android:backgroundTint="@color/amber" />
+
+                    <TextView
+                        android:id="@+id/txtCoins"
+                        style="@style/Text.Display.Number"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="22dp"
+                    android:layout_marginTop="4dp"
+                    android:background="@drawable/bg_pill"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="9dp">
+
+                    <View
+                        android:layout_width="8dp"
+                        android:layout_height="8dp"
+                        android:background="@drawable/bg_dot"
+                        android:backgroundTint="@color/mag" />
+
+                    <TextView
+                        android:id="@+id/txtChips"
+                        style="@style/Text.Display.Number"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:textSize="12sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/btnSettings"
+                android:layout_width="@dimen/icon_button"
+                android:layout_height="@dimen/icon_button"
+                android:layout_marginStart="10dp"
+                android:background="@drawable/bg_panel"
+                android:clickable="true"
+                android:contentDescription="@string/settings"
+                android:focusable="true"
+                android:gravity="center"
+                android:text="@string/icon_settings"
+                android:textColor="@color/sub"
+                android:textSize="16sp" />
+        </LinearLayout>
+
+        <!-- ===== 페이지 3개 (겹쳐 놓고 하나만 보이기) ===== -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <include
+                android:id="@+id/pageHome"
+                layout="@layout/page_home" />
+
+            <include
+                android:id="@+id/pageRooms"
+                layout="@layout/page_rooms"
+                android:visibility="gone" />
+
+            <include
+                android:id="@+id/pageGacha"
+                layout="@layout/page_gacha"
+                android:visibility="gone" />
+        </FrameLayout>
+
+        <!-- ===== 하단 탭 ===== -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/bottom_nav_height"
+            android:background="@color/nav_bg"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:id="@+id/tabHome"
+                style="@style/NavTab">
+
+                <View style="@style/NavTab.Indicator" />
+
+                <TextView
+                    style="@style/NavTab.En"
+                    android:text="@string/nav_home_en" />
+
+                <TextView
+                    style="@style/NavTab.Ko"
+                    android:text="@string/nav_home" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/tabRooms"
+                style="@style/NavTab">
+
+                <View style="@style/NavTab.Indicator" />
+
+                <TextView
+                    style="@style/NavTab.En"
+                    android:text="@string/nav_rooms_en" />
+
+                <TextView
+                    style="@style/NavTab.Ko"
+                    android:text="@string/nav_rooms" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/tabGacha"
+                style="@style/NavTab">
+
+                <View style="@style/NavTab.Indicator" />
+
+                <TextView
+                    style="@style/NavTab.En"
+                    android:text="@string/nav_gacha_en" />
+
+                <TextView
+                    style="@style/NavTab.Ko"
+                    android:text="@string/nav_gacha" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- ===== 겹쳐 놓는 시트 · 오버레이 ===== -->
+    <include
+        android:id="@+id/settingsSheet"
+        layout="@layout/sheet_settings"
+        android:visibility="gone" />
+
+    <include
+        android:id="@+id/createSheet"
+        layout="@layout/sheet_create_room"
+        android:visibility="gone" />
+
+    <include
+        android:id="@+id/codeSheet"
+        layout="@layout/sheet_code"
+        android:visibility="gone" />
+
+    <include
+        android:id="@+id/ratesSheet"
+        layout="@layout/sheet_rates"
+        android:visibility="gone" />
+
+    <include
+        android:id="@+id/pullOverlay"
+        layout="@layout/overlay_pull"
+        android:visibility="gone" />
+</FrameLayout>

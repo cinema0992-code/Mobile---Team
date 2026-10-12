@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    [Ch9 values] 색상은 코드에 직접 쓰지 않고 이름으로 관리한다.
+    XML: @color/cyan   Kotlin: ContextCompat.getColor(context, R.color.cyan)
+    배색: 기획서 UI 3안(사이버펑크 스토리 몰입형)
+-->
+<resources>
+    <!-- 배경 -->
+    <color name="bg">#FF101827</color>
+    <color name="title_bg">#FF0B1120</color>
+    <color name="panel">#FF182638</color>
+    <color name="card">#FF141C2E</color>
+    <color name="nav_bg">#FF0D1422</color>
+    <color name="gacha_bg">#FF160F22</color>
+
+    <!-- 선 -->
+    <color name="line">#FF2A3A52</color>
+    <color name="line2">#FF1E2B40</color>
+
+    <!-- 글자 -->
+    <color name="text">#FFF3F4F6</color>
+    <color name="sub">#FFC9CCD6</color>
+    <color name="muted">#FF9BA0AE</color>
+    <color name="dim">#FF6B7080</color>
+
+    <!-- 포인트 색 -->
+    <color name="cyan">#FF22D3EE</color>
+    <color name="cyan_light">#FF7FE7F0</color>
+    <color name="mag">#FFFF4D8F</color>
+    <color name="amber">#FFE8B44C</color>
+    <color name="green">#FF58C98A</color>
+    <color name="male">#FFE0565B</color>
+    <color name="female">#FF7FA6D6</color>
+
+    <!-- 포인트 색 위의 글자 -->
+    <color name="on_cyan">#FF08202A</color>
+    <color name="on_mag">#FF1A0610</color>
+    <color name="on_amber">#FF1F1500</color>
+    <color name="on_green">#FF0B2416</color>
+
+    <!-- 비활성 -->
+    <color name="disabled">#FF22324A</color>
+    <color name="disabled_text">#FF5B6478</color>
+
+    <!-- 반투명 · 특수 배경 -->
+    <color name="overlay_dim">#99050810</color>
+    <color name="overlay_dark">#F0080610</color>
+    <color name="cyan_soft">#1F22D3EE</color>
+    <color name="cyan_line">#5922D3EE</color>
+    <color name="mag_soft">#1FFF4D8F</color>
+    <color name="mag_faint">#12FF4D8F</color>
+    <color name="mag_line">#66FF4D8F</color>
+    <color name="amber_soft">#29E8B44C</color>
+    <color name="amber_line">#59E8B44C</color>
+    <color name="white_04">#0AFFFFFF</color>
+    <color name="white_12">#1FFFFFFF</color>
+    <color name="ai_slot">#FF14222E</color>
+    <color name="ai_line">#FF2A4A5A</color>
+    <color name="day_bar">#FF0F1828</color>
+    <color name="vote_bar">#FF1A1020</color>
+    <color name="maf_chat_bg">#FF140F1C</color>
+    <color name="maf_name">#FFFF8FB6</color>
+    <color name="gacha_line">#FF3A2A44</color>
+    <color name="role_citizen_bg">#FF0F2533</color>
+    <color name="role_mafia_bg">#FF2A0F1F</color>
+    <color name="title_bg_80">#CC0B1120</color>
+    <color name="bg_60">#99101827</color>
+    <color name="transparent">#00000000</color>
+</resources>

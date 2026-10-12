@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    설정 시트 — 타이틀·로비 두 화면에서 <include> 로 같이 쓴다.
+    [Ch6 기본 뷰] SeekBar(음량) · Switch(진동) · RadioGroup + RadioButton(선택지)
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/dim"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/overlay_dim"
+    android:clickable="true"
+    android:focusable="true">
+
+    <LinearLayout
+        android:id="@+id/sheet"
+        style="@style/Sheet.Gt">
+
+        <View
+            android:layout_width="40dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center_horizontal"
+            android:background="@drawable/bg_sheet_handle" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/Text.Title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/settings"
+                android:textSize="19sp" />
+
+            <TextView
+                android:id="@+id/btnClose"
+                android:layout_width="@dimen/icon_button"
+                android:layout_height="@dimen/icon_button"
+                android:background="@drawable/bg_icon_button"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:text="@string/close"
+                android:textColor="@color/muted"
+                android:textSize="18sp" />
+        </LinearLayout>
+
+        <!-- 배경음 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/Text.Body"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/settings_bgm" />
+
+            <TextView
+                android:id="@+id/txtBgm"
+                style="@style/Text.Display.Number"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/cyan"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <SeekBar
+            android:id="@+id/seekBgm"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:max="100"
+            android:progressBackgroundTint="@color/line"
+            android:progressTint="@color/cyan"
+            android:thumbTint="@color/cyan" />
+
+        <!-- 효과음 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/Text.Body"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/settings_sfx" />
+
+            <TextView
+                android:id="@+id/txtSfx"
+                style="@style/Text.Display.Number"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/cyan"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <SeekBar
+            android:id="@+id/seekSfx"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:max="100"
+            android:progressBackgroundTint="@color/line"
+            android:progressTint="@color/cyan"
+            android:thumbTint="@color/cyan" />
+
+        <!-- 진동 -->
+        <Switch
+            android:id="@+id/switchVibrate"
+            style="@style/Text.Body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/settings_vibrate"
+            android:thumbTint="@color/text"
+            android:trackTint="@color/cyan"
+            tools:ignore="UseSwitchCompatOrMaterialXml"
+            xmlns:tools="http://schemas.android.com/tools" />
+
+        <!-- 음성 채팅 -->
+        <TextView
+            style="@style/Text.Body"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/settings_voice" />
+
+        <RadioGroup
+            android:id="@+id/groupVoice"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_segment_group"
+            android:orientation="horizontal"
+            android:padding="4dp">
+
+            <RadioButton
+                android:id="@+id/radioOpenMic"
+                style="@style/Segment.Gt"
+                android:text="@string/settings_open_mic" />
+
+            <RadioButton
+                android:id="@+id/radioPtt"
+                style="@style/Segment.Gt"
+                android:layout_marginStart="4dp"
+                android:text="@string/settings_ptt" />
+        </RadioGroup>
+
+        <!-- 역할 배정 테스트 -->
+        <TextView
+            style="@style/Text.Body"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/settings_force_team" />
+
+        <RadioGroup
+            android:id="@+id/groupTeam"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_segment_group"
+            android:orientation="horizontal"
+            android:padding="4dp">
+
+            <RadioButton
+                android:id="@+id/radioRandom"
+                style="@style/Segment.Gt"
+                android:text="@string/team_random" />
+
+            <RadioButton
+                android:id="@+id/radioCitizen"
+                style="@style/Segment.Gt"
+                android:layout_marginStart="4dp"
+                android:text="@string/team_citizen" />
+
+            <RadioButton
+                android:id="@+id/radioMafia"
+                style="@style/Segment.Gt.Mag"
+                android:layout_marginStart="4dp"
+                android:text="@string/team_mafia" />
+        </RadioGroup>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="16dp"
+            android:background="@color/line" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/Text.Caption.Dim"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/settings_language" />
+
+            <TextView
+                style="@style/Text.Caption.Dim"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/settings_version" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

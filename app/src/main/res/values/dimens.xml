@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [Ch9 values · Ch9 dp/sp] 크기는 dp, 글자 크기는 sp. 자주 쓰는 값만 모아 둔다. -->
+<resources>
+    <!-- 간격 -->
+    <dimen name="screen_padding">16dp</dimen>
+    <dimen name="sheet_padding">22dp</dimen>
+    <dimen name="gap_xs">4dp</dimen>
+    <dimen name="gap_s">8dp</dimen>
+    <dimen name="gap_m">12dp</dimen>
+    <dimen name="gap_l">16dp</dimen>
+
+    <!-- 높이 -->
+    <dimen name="button_height">54dp</dimen>
+    <dimen name="button_height_large">58dp</dimen>
+    <dimen name="button_height_small">44dp</dimen>
+    <dimen name="input_height">52dp</dimen>
+    <dimen name="icon_button">36dp</dimen>
+    <dimen name="bottom_nav_height">64dp</dimen>
+
+    <!-- 글자 크기 -->
+    <dimen name="text_label">10sp</dimen>
+    <dimen name="text_caption">12sp</dimen>
+    <dimen name="text_body">14sp</dimen>
+    <dimen name="text_button">16sp</dimen>
+    <dimen name="text_title">22sp</dimen>
+    <dimen name="text_hero">30sp</dimen>
+</resources>

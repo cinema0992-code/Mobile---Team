@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [Ch9 selector] 버튼 상태(비활성·눌림·기본)마다 다른 배경 -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_enabled="false">
+        <shape
+            android:shape="rectangle">
+            <solid android:color="@color/disabled" />
+            <corners android:radius="12dp" />
+        </shape>
+    </item>
+    <item android:state_pressed="true">
+        <shape
+            android:shape="rectangle">
+            <solid android:color="#FFF2CC7A" />
+            <corners android:radius="12dp" />
+        </shape>
+    </item>
+    <item>
+        <shape
+            android:shape="rectangle">
+            <solid android:color="@color/amber" />
+            <corners android:radius="12dp" />
+        </shape>
+    </item>
+</selector>

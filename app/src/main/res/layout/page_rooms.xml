@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 04 게임방 목록 — 빠른 입장 · 방 만들기 · 코드 입장 + 필터 + 방 목록 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:paddingHorizontal="16dp"
+    android:paddingTop="8dp">
+
+    <!-- 제목 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            style="@style/Text.Title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/rooms_title" />
+
+        <TextView
+            style="@style/Text.Display.Label"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:letterSpacing="0.25"
+            android:text="@string/nav_rooms_en" />
+
+        <TextView
+            android:id="@+id/txtRoomCount"
+            style="@style/Text.Display.Number"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/muted"
+            android:textSize="11sp" />
+    </LinearLayout>
+
+    <!-- 버튼 3개: [Ch7 LinearLayout weight] 로 너비 비율 1.3 : 1 : 1 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:layout_marginTop="12dp"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:id="@+id/btnQuick"
+            style="@style/ActionTile"
+            android:layout_weight="1.3"
+            android:background="@drawable/btn_cyan">
+
+            <TextView
+                style="@style/ActionTile.En"
+                android:text="@string/rooms_quick_en"
+                android:textColor="@color/on_cyan" />
+
+            <TextView
+                style="@style/ActionTile.Ko"
+                android:text="@string/rooms_quick"
+                android:textColor="@color/on_cyan" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/btnCreate"
+            style="@style/ActionTile"
+            android:layout_marginStart="8dp">
+
+            <TextView
+                style="@style/ActionTile.En"
+                android:text="@string/rooms_new_en"
+                android:textColor="@color/mag" />
+
+            <TextView
+                style="@style/ActionTile.Ko"
+                android:text="@string/rooms_new" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/btnCode"
+            style="@style/ActionTile"
+            android:layout_marginStart="8dp">
+
+            <TextView
+                style="@style/ActionTile.En"
+                android:text="@string/rooms_code_en"
+                android:textColor="@color/amber" />
+
+            <TextView
+                style="@style/ActionTile.Ko"
+                android:text="@string/rooms_code" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- 필터 칩 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/chipAll"
+            style="@style/Chip"
+            android:text="@string/filter_all" />
+
+        <TextView
+            android:id="@+id/chipWaiting"
+            style="@style/Chip"
+            android:layout_marginStart="6dp"
+            android:text="@string/filter_waiting" />
+
+        <TextView
+            android:id="@+id/chipPublic"
+            style="@style/Chip"
+            android:layout_marginStart="6dp"
+            android:text="@string/filter_public" />
+    </LinearLayout>
+
+    <!-- 방 목록: item_room.xml 을 코드에서 inflate 해 roomList 에 추가한다 -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="12dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:id="@+id/roomList"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="12dp" />
+    </ScrollView>
+</LinearLayout>

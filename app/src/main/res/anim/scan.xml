@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 판독 스캔선이 위아래로 움직임 -->
+<translate xmlns:android="http://schemas.android.com/apk/res/android"
+    android:duration="1100"
+    android:fromYDelta="-100%"
+    android:toYDelta="250%"
+    android:repeatCount="infinite"
+    android:repeatMode="restart" />

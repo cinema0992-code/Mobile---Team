@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 투표 결과 — 방출된 사람 · 판독 결과(로봇/인간) · 승패 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/title_bg"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:paddingHorizontal="28dp">
+
+    <TextView
+        android:id="@+id/txtLabel"
+        style="@style/Text.Display.Label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:letterSpacing="0.35" />
+
+    <FrameLayout
+        android:id="@+id/outCard"
+        android:layout_width="120dp"
+        android:layout_height="140dp"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/bg_role_card">
+
+        <ImageView
+            android:id="@+id/imgOut"
+            android:layout_width="wrap_content"
+            android:layout_height="110dp"
+            android:layout_gravity="bottom|center_horizontal"
+            android:adjustViewBounds="true"
+            android:contentDescription="@null" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/txtWho"
+        style="@style/Text.Body.Sub"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:textSize="15sp" />
+
+    <TextView
+        android:id="@+id/txtVerdict"
+        style="@style/Text.Title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:gravity="center"
+        android:textSize="26sp" />
+
+    <TextView
+        android:id="@+id/txtTally"
+        style="@style/Text.Body.Muted"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:gravity="center"
+        android:textSize="13sp" />
+
+    <TextView
+        android:id="@+id/txtWinner"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/bg_tag"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="8dp"
+        android:textColor="@color/title_bg"
+        android:textSize="15sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/btnNext"
+        style="@style/Button.Gt"
+        android:layout_width="match_parent"
+        android:layout_marginTop="26dp" />
+
+    <TextView
+        android:id="@+id/btnToRoom"
+        style="@style/Button.Gt.Outline.Small"
+        android:layout_width="match_parent"
+        android:layout_marginTop="8dp"
+        android:text="@string/result_to_room" />
+
+    <TextView
+        android:id="@+id/btnToLobby"
+        style="@style/Button.Gt.Outline.Small"
+        android:layout_width="match_parent"
+        android:layout_marginTop="8dp"
+        android:text="@string/result_to_lobby" />
+</LinearLayout>

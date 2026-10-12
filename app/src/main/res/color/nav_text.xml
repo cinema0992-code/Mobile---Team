@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 하단 탭 글자색 (선택된 탭만 밝게) -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_selected="true" android:color="@color/text" />
+    <item android:color="@color/disabled_text" />
+</selector>

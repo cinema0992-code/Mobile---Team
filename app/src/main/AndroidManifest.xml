@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [Ch2] 4대 컴포넌트는 매니페스트에 등록해야 실행된다. 화면(액티비티) 5개를 등록. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.GhostTable">
+
+        <!-- 01·02 타이틀 + 로그인 (앱 시작 화면) -->
+        <activity
+            android:name=".ui.title.TitleActivity"
+            android:exported="true"
+            android:screenOrientation="portrait">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- 03·04·05 로비 (홈 · 게임방 · 뽑기) -->
+        <activity
+            android:name=".ui.lobby.LobbyActivity"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- 04-1 대기실 -->
+        <activity
+            android:name=".ui.room.WaitingRoomActivity"
+            android:screenOrientation="portrait" />
+
+        <!-- 06 역할 배정 -->
+        <activity
+            android:name=".ui.role.RoleActivity"
+            android:screenOrientation="portrait" />
+
+        <!-- 07 인게임 (낮 토론 → 투표 → 결과) -->
+        <activity
+            android:name=".ui.game.GameActivity"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize" />
+    </application>
+
+</manifest>

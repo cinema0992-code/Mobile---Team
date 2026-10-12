@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 앱 테마: 어두운 배경, 액션바 없음 -->
+<resources>
+    <style name="Theme.GhostTable" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:statusBarColor">@color/transparent</item>
+        <item name="android:navigationBarColor">@color/nav_bg</item>
+        <item name="colorPrimary">@color/cyan</item>
+        <item name="colorSecondary">@color/mag</item>
+        <item name="colorAccent">@color/cyan</item>
+        <item name="android:textColorPrimary">@color/text</item>
+        <item name="android:textColorHint">@color/dim</item>
+    </style>
+</resources>

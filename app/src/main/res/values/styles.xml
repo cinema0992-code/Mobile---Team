@@ -1,0 +1,329 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    [Ch9 스타일] 여러 속성을 이름 하나로 묶고, parent 로 상속해 필요한 것만 바꾼다.
+    사용: style="@style/Text.Body.Muted"
+-->
+<resources>
+
+    <!-- ===== 본문 글자 ===== -->
+    <style name="Text.Body" parent="">
+        <item name="android:textSize">@dimen/text_body</item>
+        <item name="android:textColor">@color/text</item>
+        <item name="android:lineSpacingMultiplier">1.15</item>
+    </style>
+    <style name="Text.Body.Sub">
+        <item name="android:textColor">@color/sub</item>
+    </style>
+    <style name="Text.Body.Muted">
+        <item name="android:textColor">@color/muted</item>
+    </style>
+    <style name="Text.Body.Bold">
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="Text.Caption" parent="Text.Body">
+        <item name="android:textSize">@dimen/text_caption</item>
+        <item name="android:textColor">@color/muted</item>
+    </style>
+    <style name="Text.Caption.Dim">
+        <item name="android:textColor">@color/dim</item>
+    </style>
+    <style name="Text.Title" parent="Text.Body">
+        <item name="android:textSize">@dimen/text_title</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- ===== 영문 디스플레이 글자 (라벨) ===== -->
+    <style name="Text.Display" parent="">
+        <item name="android:fontFamily">sans-serif-condensed</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/text</item>
+        <item name="android:letterSpacing">0.1</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+    <!-- 화면 위쪽의 작은 영문 라벨 (예: CITIZEN LOGIN) -->
+    <style name="Text.Display.Label">
+        <item name="android:textSize">@dimen/text_label</item>
+        <item name="android:letterSpacing">0.3</item>
+        <item name="android:textColor">@color/cyan</item>
+    </style>
+    <style name="Text.Display.Label.Mag">
+        <item name="android:textColor">@color/mag</item>
+    </style>
+    <style name="Text.Display.Number">
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <!-- ===== 버튼 (TextView 를 버튼처럼 사용) ===== -->
+    <style name="Button.Gt" parent="">
+        <item name="android:layout_height">@dimen/button_height</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textSize">@dimen/text_button</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:background">@drawable/btn_cyan</item>
+        <item name="android:textColor">@color/btn_text_cyan</item>
+    </style>
+    <style name="Button.Gt.Mag">
+        <item name="android:background">@drawable/btn_mag</item>
+        <item name="android:textColor">@color/btn_text_mag</item>
+    </style>
+    <style name="Button.Gt.Amber">
+        <item name="android:background">@drawable/btn_amber</item>
+        <item name="android:textColor">@color/btn_text_amber</item>
+    </style>
+    <style name="Button.Gt.Outline">
+        <item name="android:background">@drawable/btn_outline</item>
+        <item name="android:textColor">@color/text</item>
+    </style>
+    <style name="Button.Gt.Outline.Small">
+        <item name="android:layout_height">@dimen/button_height_small</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/muted</item>
+    </style>
+
+    <!-- ===== 입력창 ===== -->
+    <style name="Input.Gt" parent="">
+        <item name="android:layout_height">@dimen/input_height</item>
+        <item name="android:background">@drawable/bg_input</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textColorHint">@color/dim</item>
+        <item name="android:singleLine">true</item>
+    </style>
+
+    <!-- ===== 라디오 버튼으로 만든 세그먼트 버튼 ===== -->
+    <style name="Segment.Gt" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">38dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:button">@null</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:background">@drawable/bg_segment</item>
+        <item name="android:textColor">@color/segment_text</item>
+    </style>
+    <style name="Segment.Gt.Mag">
+        <item name="android:background">@drawable/bg_segment_mag</item>
+        <item name="android:textColor">@color/segment_text_mag</item>
+    </style>
+
+    <!-- ===== 작은 버튼들 ===== -->
+    <style name="CloseButton" parent="">
+        <item name="android:layout_width">@dimen/icon_button</item>
+        <item name="android:layout_height">@dimen/icon_button</item>
+        <item name="android:background">@drawable/bg_icon_button</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:gravity">center</item>
+        <item name="android:text">@string/close</item>
+        <item name="android:textColor">@color/muted</item>
+        <item name="android:textSize">18sp</item>
+    </style>
+    <style name="StepButton" parent="CloseButton">
+        <item name="android:layout_width">44dp</item>
+        <item name="android:layout_height">44dp</item>
+        <item name="android:background">@drawable/btn_outline</item>
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">20sp</item>
+    </style>
+
+    <!-- ===== 로비 하단 탭 (선택 상태는 자식에게 전달: duplicateParentState) ===== -->
+    <style name="NavTab" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:gravity">center</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+    <style name="NavTab.Indicator" parent="">
+        <item name="android:layout_width">28dp</item>
+        <item name="android:layout_height">3dp</item>
+        <item name="android:background">@drawable/bg_nav_indicator</item>
+        <item name="android:duplicateParentState">true</item>
+    </style>
+    <style name="NavTab.En" parent="Text.Display">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">4dp</item>
+        <item name="android:textSize">10sp</item>
+        <item name="android:letterSpacing">0.18</item>
+        <item name="android:textColor">@color/nav_text</item>
+        <item name="android:duplicateParentState">true</item>
+    </style>
+    <style name="NavTab.Ko" parent="Text.Body.Bold">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/nav_text</item>
+        <item name="android:duplicateParentState">true</item>
+    </style>
+
+    <!-- ===== 홈: 전적 칸 (GridLayout 의 한 칸) ===== -->
+    <style name="StatCell" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_columnWeight">1</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:layout_marginBottom">6dp</item>
+    </style>
+    <style name="StatCell.Key" parent="Text.Caption">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">11sp</item>
+    </style>
+    <style name="StatCell.Value" parent="Text.Display.Number">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">18sp</item>
+    </style>
+
+    <!-- ===== 게임방: 버튼 타일 · 필터 칩 ===== -->
+    <style name="ActionTile" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">@drawable/btn_outline</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+    </style>
+    <style name="ActionTile.En" parent="Text.Display">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">11sp</item>
+    </style>
+    <style name="ActionTile.Ko" parent="Text.Body.Bold">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:maxLines">1</item>
+    </style>
+    <style name="Chip" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">32dp</item>
+        <item name="android:background">@drawable/bg_chip</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">14dp</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/chip_text</item>
+    </style>
+
+    <!-- ===== 뽑기 버튼 ===== -->
+    <style name="PullButton" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:gravity">center</item>
+        <item name="android:orientation">vertical</item>
+    </style>
+    <style name="PullButton.Title" parent="Text.Body.Bold">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+    <style name="PullButton.CostRow" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">3dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+    </style>
+    <style name="PullButton.Cost" parent="Text.Display.Number">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">5dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <!-- ===== 확률 표 한 줄 · 구분선 ===== -->
+    <style name="RateRow" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingTop">10dp</item>
+        <item name="android:paddingBottom">10dp</item>
+    </style>
+    <style name="RateRow.Key" parent="Text.Body">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+    </style>
+    <style name="RateRow.Value" parent="Text.Display.Number">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+    <style name="Divider" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">1dp</item>
+        <item name="android:layout_marginTop">12dp</item>
+        <item name="android:background">@color/line</item>
+    </style>
+    <style name="Divider.Game">
+        <item name="android:layout_marginTop">0dp</item>
+        <item name="android:background">@color/line2</item>
+    </style>
+
+    <!-- ===== 대기실 채팅 한 줄 ===== -->
+    <style name="LobbyChatLine" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:orientation">horizontal</item>
+    </style>
+    <style name="LobbyChatLine.Name" parent="Text.Body.Bold">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/cyan</item>
+    </style>
+    <style name="LobbyChatLine.Text" parent="Text.Body">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">6dp</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <!-- ===== 인게임 채팅 탭 ===== -->
+    <style name="ChatTab" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- ===== 하단 시트 ===== -->
+    <style name="Sheet.Gt" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_gravity">bottom</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:background">@drawable/bg_sheet</item>
+        <item name="android:clickable">true</item>
+        <item name="android:paddingStart">@dimen/sheet_padding</item>
+        <item name="android:paddingEnd">@dimen/sheet_padding</item>
+        <item name="android:paddingTop">14dp</item>
+        <item name="android:paddingBottom">28dp</item>
+    </style>
+</resources>

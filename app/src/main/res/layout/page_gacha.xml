@@ -1,0 +1,270 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 05 뽑기 — 배너 + 확률 + 1회 / 10회 뽑기 (외형 아이템 전용) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:paddingHorizontal="16dp"
+    android:paddingVertical="8dp">
+
+    <!-- 제목 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            style="@style/Text.Title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/gacha_title" />
+
+        <TextView
+            style="@style/Text.Display.Label.Mag"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:letterSpacing="0.25"
+            android:text="@string/gacha_en" />
+
+        <TextView
+            android:id="@+id/btnRates"
+            android:layout_width="wrap_content"
+            android:layout_height="28dp"
+            android:background="@drawable/bg_outline_pill"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:paddingHorizontal="10dp"
+            android:text="@string/gacha_rates"
+            android:textColor="@color/muted"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <!-- 배너 (그림 위에 글자를 겹침) [Ch7 FrameLayout] -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="12dp"
+        android:layout_weight="1"
+        android:background="@drawable/bg_gacha_banner"
+        android:clipToOutline="true">
+
+        <ImageView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:alpha="0.35"
+            android:contentDescription="@null"
+            android:scaleType="centerCrop"
+            android:src="@drawable/city" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/gradient_gacha" />
+
+        <ImageView
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:layout_gravity="end"
+            android:layout_marginTop="12dp"
+            android:adjustViewBounds="true"
+            android:contentDescription="@null"
+            android:scaleType="fitCenter"
+            android:src="@drawable/female_full"
+            android:translationX="30dp" />
+
+        <LinearLayout
+            android:layout_width="180dp"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                style="@style/Text.Display"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_tag"
+                android:backgroundTint="@color/mag"
+                android:letterSpacing="0.2"
+                android:paddingHorizontal="7dp"
+                android:paddingVertical="3dp"
+                android:text="@string/gacha_pickup"
+                android:textColor="@color/on_mag"
+                android:textSize="9sp" />
+
+            <TextView
+                style="@style/Text.Title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="@string/gacha_banner_title"
+                android:textSize="20sp" />
+
+            <TextView
+                style="@style/Text.Caption"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="@string/gacha_banner_desc"
+                android:textColor="@color/sub" />
+
+            <TextView
+                style="@style/Text.Display.Number"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="@string/gacha_banner_time"
+                android:textColor="@color/muted"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <!-- 천장(특별 확정까지 남은 횟수) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/Text.Caption"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/gacha_pity_label"
+                    android:textColor="@color/sub" />
+
+                <TextView
+                    android:id="@+id/txtPity"
+                    style="@style/Text.Display.Number"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/amber"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <ProgressBar
+                android:id="@+id/progressPity"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="5dp"
+                android:layout_marginTop="6dp"
+                android:max="80"
+                android:progressBackgroundTint="@color/white_12"
+                android:progressTint="@color/amber" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- 확률 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:gravity="center"
+        android:orientation="horizontal">
+
+        <TextView
+            style="@style/Text.Caption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/gacha_rate_common"
+            android:textColor="@color/sub"
+            android:textSize="11sp" />
+
+        <TextView
+            style="@style/Text.Caption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/gacha_dot"
+            android:textSize="11sp" />
+
+        <TextView
+            style="@style/Text.Caption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/gacha_rate_rare"
+            android:textColor="@color/cyan"
+            android:textSize="11sp" />
+
+        <TextView
+            style="@style/Text.Caption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/gacha_dot"
+            android:textSize="11sp" />
+
+        <TextView
+            style="@style/Text.Caption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/gacha_rate_special"
+            android:textColor="@color/amber"
+            android:textSize="11sp" />
+    </LinearLayout>
+
+    <!-- 뽑기 버튼 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="66dp"
+        android:layout_marginTop="12dp"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:id="@+id/btnPullOne"
+            style="@style/PullButton"
+            android:background="@drawable/btn_outline">
+
+            <TextView
+                style="@style/PullButton.Title"
+                android:text="@string/gacha_pull_one" />
+
+            <LinearLayout style="@style/PullButton.CostRow">
+
+                <View
+                    android:layout_width="7dp"
+                    android:layout_height="7dp"
+                    android:background="@drawable/bg_diamond"
+                    android:backgroundTint="@color/amber" />
+
+                <TextView
+                    style="@style/PullButton.Cost"
+                    android:text="@string/gacha_pull_one_cost"
+                    android:textColor="@color/amber" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/btnPullTen"
+            style="@style/PullButton"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/btn_mag">
+
+            <TextView
+                style="@style/PullButton.Title"
+                android:text="@string/gacha_pull_ten"
+                android:textColor="@color/on_mag" />
+
+            <LinearLayout style="@style/PullButton.CostRow">
+
+                <View
+                    android:layout_width="7dp"
+                    android:layout_height="7dp"
+                    android:background="@drawable/bg_diamond"
+                    android:backgroundTint="@color/on_mag" />
+
+                <TextView
+                    style="@style/PullButton.Cost"
+                    android:text="@string/gacha_pull_ten_cost"
+                    android:textColor="@color/on_mag" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

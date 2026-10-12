@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 뽑기 연출(DECODING) → 결과 카드. 두 단계를 겹쳐 두고 하나만 보여 준다. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/overlay_dark"
+    android:clickable="true"
+    android:focusable="true"
+    android:padding="16dp">
+
+    <!-- ① 연출 -->
+    <LinearLayout
+        android:id="@+id/stepDecoding"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:orientation="vertical">
+
+        <FrameLayout
+            android:layout_width="180dp"
+            android:layout_height="250dp"
+            android:background="@drawable/bg_gacha_scan"
+            android:clipChildren="true"
+            android:clipToOutline="true">
+
+            <View
+                android:id="@+id/scanLine"
+                android:layout_width="match_parent"
+                android:layout_height="125dp"
+                android:background="@drawable/gradient_scan_mag" />
+
+            <TextView
+                style="@style/Text.Display"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:text="@string/gacha_logo"
+                android:textColor="@color/mag"
+                android:textSize="22sp"
+                android:textStyle="bold|italic" />
+        </FrameLayout>
+
+        <TextView
+            style="@style/Text.Display.Label.Mag"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:letterSpacing="0.35"
+            android:text="@string/gacha_decoding"
+            android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/btnSkip"
+            android:layout_width="wrap_content"
+            android:layout_height="34dp"
+            android:layout_marginTop="20dp"
+            android:background="@drawable/bg_outline_pill"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:paddingHorizontal="16dp"
+            android:text="@string/gacha_skip"
+            android:textColor="@color/muted"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <!-- ② 결과 -->
+    <LinearLayout
+        android:id="@+id/stepResult"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <TextView
+            style="@style/Text.Display.Label.Mag"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:text="@string/gacha_result_en" />
+
+        <TextView
+            style="@style/Text.Title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:text="@string/gacha_result"
+            android:textSize="20sp" />
+
+        <!-- 결과 카드: 코드에서 item_gacha_card 를 5개씩 줄로 추가 -->
+        <LinearLayout
+            android:id="@+id/resultList"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/btnOk"
+                style="@style/Button.Gt.Outline"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:text="@string/confirm"
+                android:textSize="15sp" />
+
+            <TextView
+                android:id="@+id/btnAgain"
+                style="@style/Button.Gt.Mag"
+                android:layout_width="0dp"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:textSize="15sp" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

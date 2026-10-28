@@ -2,6 +2,9 @@
 <!-- [Ch2] 4대 컴포넌트는 매니페스트에 등록해야 실행된다. 화면(액티비티) 5개를 등록. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- [Ch10 퍼미션] 단계가 바뀔 때 진동 알림 (normal 수준이라 자동 허용) -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"

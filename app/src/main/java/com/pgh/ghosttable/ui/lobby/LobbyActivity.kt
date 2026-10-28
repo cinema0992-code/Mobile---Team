@@ -44,7 +44,7 @@ class LobbyActivity : AppCompatActivity() {
 
     private var page = 0          // 0 홈 · 1 게임방 · 2 뽑기
     private var roomFilter = 0    // 0 전체 · 1 대기중 · 2 공개방만
-    private var capacity = 8      // 방 만들기 인원
+    private var capacity = 6      // 방 만들기 인원 (최소 인원 6명판 기준)
     private var lastPullTen = false
 
     override fun onCreate(savedInstanceState: Bundle?) {

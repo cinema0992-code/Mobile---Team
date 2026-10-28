@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 07 인게임 — 상단 정보 · 참가자 줄 · (낮) 채팅 / (투표) 투표 카드 · 결과 오버레이 -->
+<!--
+    07 인게임 — 기획서 1-2 진행 루프 전체
+    대표 선출 → 밤 → 아침(공지 + 증강 3택1) → 낮 토론 → 투표 → 방출 판독 → (승패 미결 시) 밤 …
+
+    가운데 영역에 화면 3개를 겹쳐 두고 단계에 따라 하나만 보여 준다. [Ch7 FrameLayout]
+      pickContainer    : 대상 고르기 (대표 선출 · 밤 행동 · 방출 투표)
+      morningContainer : 아침 공지 + 증강 카드 3장
+      chatContainer    : 채팅 (낮 토론 · 마피아 채팅 · 사망자 채팅)
+-->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/root"
     android:layout_width="match_parent"
@@ -64,7 +72,6 @@
                     android:layout_width="64dp"
                     android:layout_height="3dp"
                     android:layout_marginTop="3dp"
-                    android:max="60"
                     android:progressBackgroundTint="@color/disabled"
                     android:progressTint="@color/text" />
             </LinearLayout>
@@ -101,7 +108,7 @@
 
         <View style="@style/Divider.Game" />
 
-        <!-- ===== 참가자 줄 (가로 스크롤) ===== -->
+        <!-- ===== 참가자 줄 (누르면 정보 보기) ===== -->
         <HorizontalScrollView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -118,9 +125,9 @@
 
         <View style="@style/Divider.Game" />
 
-        <!-- ===== 채팅 탭 (마피아만 보임) ===== -->
+        <!-- ===== 탭 (마피아의 밤: 행동/마피아 채팅, 사망자: 진행/사망자 채팅) ===== -->
         <LinearLayout
-            android:id="@+id/chatTabs"
+            android:id="@+id/tabs"
             android:layout_width="match_parent"
             android:layout_height="32dp"
             android:layout_marginHorizontal="14dp"
@@ -128,18 +135,16 @@
             android:orientation="horizontal">
 
             <TextView
-                android:id="@+id/tabAll"
+                android:id="@+id/tabFirst"
                 style="@style/ChatTab"
                 android:background="@drawable/bg_tab_all"
-                android:text="@string/game_tab_all"
                 android:textColor="@color/tab_text_all" />
 
             <TextView
-                android:id="@+id/tabMafia"
+                android:id="@+id/tabSecond"
                 style="@style/ChatTab"
                 android:layout_marginStart="4dp"
                 android:background="@drawable/bg_tab_mafia"
-                android:text="@string/game_tab_mafia"
                 android:textColor="@color/tab_text_mafia" />
         </LinearLayout>
 
@@ -148,12 +153,166 @@
             android:layout_height="0dp"
             android:layout_weight="1">
 
-            <!-- ===== 낮: 채팅 ===== -->
+            <!-- ===== 대상 고르기: 대표 선출 · 밤 행동 · 방출 투표 ===== -->
             <LinearLayout
-                android:id="@+id/dayContainer"
+                android:id="@+id/pickContainer"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:orientation="vertical">
+
+                <ScrollView
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="14dp">
+
+                        <TextView
+                            android:id="@+id/txtPickGuide"
+                            style="@style/Text.Body.Sub"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textSize="13sp" />
+
+                        <!-- 마피아 로봇은 밤에 두 가지를 고른다: 킬 투표 / 직업 능력 -->
+                        <RadioGroup
+                            android:id="@+id/groupPickMode"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:background="@drawable/bg_segment_group"
+                            android:orientation="horizontal"
+                            android:padding="4dp">
+
+                            <RadioButton
+                                android:id="@+id/radioKill"
+                                style="@style/Segment.Gt.Mag"
+                                android:text="@string/night_mode_kill" />
+
+                            <RadioButton
+                                android:id="@+id/radioAbility"
+                                style="@style/Segment.Gt"
+                                android:layout_marginStart="4dp" />
+                        </RadioGroup>
+
+                        <TextView
+                            android:id="@+id/txtPickSummary"
+                            style="@style/Text.Caption"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp" />
+
+                        <!-- [Ch7 GridLayout] 대상 카드 3열 -->
+                        <GridLayout
+                            android:id="@+id/targetGrid"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:columnCount="3" />
+
+                        <!-- 이번 단계에 쓸 수 있는 내 증강 -->
+                        <TextView
+                            android:id="@+id/txtAugmentLabel"
+                            style="@style/Text.Display.Label"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="14dp"
+                            android:text="@string/game_my_augments" />
+
+                        <LinearLayout
+                            android:id="@+id/augmentRow"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:orientation="vertical" />
+                    </LinearLayout>
+                </ScrollView>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="8dp">
+
+                    <TextView
+                        android:id="@+id/btnPickSecondary"
+                        style="@style/Button.Gt.Outline"
+                        android:layout_width="80dp"
+                        android:text="@string/game_abstain"
+                        android:textColor="@color/muted"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:id="@+id/btnPickPrimary"
+                        style="@style/Button.Gt.Mag"
+                        android:layout_width="0dp"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- ===== 아침: 공지 + 증강 3택1 ===== -->
+            <ScrollView
+                android:id="@+id/morningContainer"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="14dp">
+
+                    <TextView
+                        style="@style/Text.Display.Label"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/morning_report" />
+
+                    <LinearLayout
+                        android:id="@+id/reportList"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:orientation="vertical" />
+
+                    <TextView
+                        android:id="@+id/txtOfferTitle"
+                        style="@style/Text.Display.Label.Mag"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="@string/morning_augment" />
+
+                    <LinearLayout
+                        android:id="@+id/offerList"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:orientation="horizontal" />
+
+                    <TextView
+                        android:id="@+id/txtOfferInfo"
+                        style="@style/Text.Caption"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp" />
+                </LinearLayout>
+            </ScrollView>
+
+            <!-- ===== 채팅 ===== -->
+            <LinearLayout
+                android:id="@+id/chatContainer"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:visibility="gone">
 
                 <ScrollView
                     android:id="@+id/chatScroll"
@@ -190,7 +349,7 @@
                         android:imeOptions="actionSend"
                         android:importantForAutofill="no"
                         android:inputType="text"
-                        android:maxLength="80"
+                        android:maxLength="120"
                         android:paddingHorizontal="14dp"
                         android:textSize="14sp" />
 
@@ -213,71 +372,18 @@
                         android:textSize="14sp" />
                 </LinearLayout>
             </LinearLayout>
-
-            <!-- ===== 투표 ===== -->
-            <LinearLayout
-                android:id="@+id/voteContainer"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:orientation="vertical"
-                android:visibility="gone">
-
-                <ScrollView
-                    android:layout_width="match_parent"
-                    android:layout_height="0dp"
-                    android:layout_weight="1">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="14dp">
-
-                        <TextView
-                            style="@style/Text.Body.Sub"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/game_vote_desc"
-                            android:textSize="13sp" />
-
-                        <!-- [Ch7 GridLayout] 투표 카드 3열 -->
-                        <GridLayout
-                            android:id="@+id/voteGrid"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:columnCount="3" />
-                    </LinearLayout>
-                </ScrollView>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:paddingHorizontal="12dp"
-                    android:paddingVertical="8dp">
-
-                    <TextView
-                        android:id="@+id/btnAbstain"
-                        style="@style/Button.Gt.Outline"
-                        android:layout_width="80dp"
-                        android:text="@string/game_abstain"
-                        android:textColor="@color/muted"
-                        android:textSize="14sp" />
-
-                    <TextView
-                        android:id="@+id/btnVote"
-                        style="@style/Button.Gt.Mag"
-                        android:layout_width="0dp"
-                        android:layout_marginStart="8dp"
-                        android:layout_weight="1" />
-                </LinearLayout>
-            </LinearLayout>
         </FrameLayout>
     </LinearLayout>
 
+    <!-- 방출 → 판독 연출 -->
     <include
-        android:id="@+id/resultOverlay"
+        android:id="@+id/ejectOverlay"
         layout="@layout/overlay_result"
+        android:visibility="gone" />
+
+    <!-- 게임 종료 — 승리 진영 + 전원 직업 공개 -->
+    <include
+        android:id="@+id/endOverlay"
+        layout="@layout/overlay_end"
         android:visibility="gone" />
 </FrameLayout>

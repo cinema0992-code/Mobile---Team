@@ -1,0 +1,62 @@
+[
+  {
+    "id": "energy_drink",
+    "name": "에너지 드링크",
+    "grade": "COMMON",
+    "uses": "ONCE",
+    "timing": "NIGHT",
+    "stage": 6,
+    "announce": false,
+    "desc": "다음날 낮 발언 글자 수 제한 +50%"
+  },
+  {
+    "id": "silencer_shoes",
+    "name": "소음기 신발",
+    "grade": "COMMON",
+    "uses": "ONCE",
+    "timing": "NIGHT",
+    "stage": 5,
+    "announce": false,
+    "desc": "그 밤 내가 남기는 방문 흔적이 남지 않음"
+  },
+  {
+    "id": "door_cctv",
+    "name": "현관 CCTV",
+    "grade": "COMMON",
+    "uses": "PERSIST",
+    "timing": "PASSIVE",
+    "stage": 5,
+    "announce": false,
+    "desc": "내 집 방문자의 수를 안다 (신원은 모름)"
+  },
+  {
+    "id": "firewall",
+    "name": "방화벽",
+    "grade": "RARE",
+    "uses": "ONCE",
+    "timing": "NIGHT",
+    "stage": 3,
+    "announce": false,
+    "desc": "그 밤 공격 1회 무효"
+  },
+  {
+    "id": "double_vote",
+    "name": "이중 투표권",
+    "grade": "RARE",
+    "uses": "ONCE",
+    "timing": "VOTE",
+    "stage": 0,
+    "announce": false,
+    "desc": "낮 투표에서 2표 (대표와 중첩 가능)"
+  },
+  {
+    "id": "bribe",
+    "name": "매수",
+    "grade": "SPECIAL",
+    "uses": "ONCE",
+    "timing": "VOTE",
+    "stage": 0,
+    "announce": true,
+    "desc": "개표 시 원하는 대상에게 익명 +1표 (사용 시 전체 공지)"
+  }
+]

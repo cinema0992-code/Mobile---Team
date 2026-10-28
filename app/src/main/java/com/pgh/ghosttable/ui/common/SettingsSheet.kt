@@ -50,6 +50,9 @@ class SettingsSheet(private val b: SheetSettingsBinding) {
                 else -> null
             }
         }
+        b.groupSpeed.setOnCheckedChangeListener { _, checkedId ->
+            AppState.testSpeed = if (checkedId == R.id.radioSpeedFast) 4 else 1
+        }
     }
 
     fun open() {
@@ -67,6 +70,7 @@ class SettingsSheet(private val b: SheetSettingsBinding) {
                 null -> R.id.radioRandom
             }
         )
+        b.groupSpeed.check(if (AppState.testSpeed > 1) R.id.radioSpeedFast else R.id.radioSpeedNormal)
         b.root.show(true)
     }
 

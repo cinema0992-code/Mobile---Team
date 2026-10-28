@@ -15,8 +15,6 @@ object Rules {
     val codeRegex = Regex("^[A-Z0-9]{6}$")
 
     const val MIN_PLAYERS = 6
-    const val DAY_SECONDS = 60
-    const val CHAT_MAX = 80
 
     fun makeAI(seq: Int, usedNames: List<String>): Player {
         var i = seq
@@ -26,27 +24,25 @@ object Rules {
     }
 
     /**
-     * 역할 배정. 6~7인 마피아 2 · 8인 2~3 · 9~10인 3.
-     * 시민 직업은 7종에서 추첨하고, 남는 자리는 일반 거주민.
+     * 역할 배정 — 기획서 「1-3 인원별 직업 구성」 표 그대로.
+     *   6/7인: 로봇 2            · 시민 특수 3/4 · 일반 거주민 1
+     *   8/9인: 로봇 2 + 광신도 1 · 시민 특수 4/5 · 일반 거주민 1
+     *   10인 : 로봇 3 + 광신도 1 · 시민 특수 5   · 일반 거주민 1
+     * 로봇 직업은 마피아 해커 · 고스트, 시민 특수 직업은 7종에서 추첨.
      * @param force 테스트용 '내 진영 고정' (null 이면 무작위)
      * @return 좌석 목록과 내 좌석 번호
      */
     fun assign(players: List<Player>, force: Team?): Pair<List<Seat>, Int> {
         val n = players.size
-        val mafiaCount = when {
-            n <= 7 -> 2
-            n >= 9 -> 3
-            else -> if (Random.nextBoolean()) 2 else 3
-        }
-        val mafiaJobs = when {
-            mafiaCount == 3 -> listOf("해커", "고스트", "광신도")
-            Random.nextBoolean() -> listOf(if (Random.nextBoolean()) "해커" else "고스트", "광신도")
-            else -> listOf("해커", "고스트")
-        }
-        val citizenCount = n - mafiaCount
-        val residents = if (citizenCount >= 7) 2 else if (citizenCount >= 5) 1 else 0
+        val robots = if (n >= 10) 3 else 2
+        val zealots = if (n >= 8) 1 else 0
+        val residents = 1
+        val specials = n - robots - zealots - residents
+
+        val robotJobs = (listOf("해커", "고스트") + List(robots - 2) { listOf("해커", "고스트").random() })
+        val mafiaJobs = robotJobs + List(zealots) { "광신도" }
         val citizenJobs = listOf("경찰", "의사", "퇴역 군인", "박사", "기자", "드론 오퍼레이터", "해커")
-            .shuffled().take(citizenCount - residents) + List(residents) { "일반 거주민" }
+            .shuffled().take(specials) + List(residents) { "일반 거주민" }
 
         val roles = (mafiaJobs.map { Team.MAFIA to it } + citizenJobs.map { Team.CITIZEN to it }).shuffled()
         val nicks = GameData.nicks.shuffled()
@@ -61,36 +57,6 @@ object Rules {
             seats[j] = b.copy(team = a.team, job = a.job)
         }
         return seats to me
-    }
-
-    data class VoteResult(val tally: List<Int>, val abstain: Int, val out: Int?, val seats: List<Seat>, val winner: Team?)
-
-    /** 최다 득표 1명 방출, 동률이거나 0표면 방출기 미가동. AI 는 무작위(일부는 내 선택을 따라감). */
-    fun vote(seats: List<Seat>, meIndex: Int, choice: Int?): VoteResult {
-        val tally = MutableList(seats.size) { 0 }
-        var abstain = 0
-        seats.forEachIndexed { i, s ->
-            if (!s.alive) return@forEachIndexed
-            val target: Int? = when {
-                i == meIndex -> choice
-                Random.nextDouble() < 0.12 -> null
-                choice != null && choice != i && Random.nextDouble() < 0.35 -> choice
-                else -> seats.indices.filter { k -> seats[k].alive && k != i && !(s.isMafia && seats[k].isMafia) }.randomOrNull()
-            }
-            if (target == null) abstain++ else tally[target]++
-        }
-        val max = tally.maxOrNull() ?: 0
-        val tops = tally.indices.filter { tally[it] == max }
-        val out = if (max > 0 && tops.size == 1) tops[0] else null
-        val newSeats = seats.mapIndexed { i, s -> if (i == out) s.copy(alive = false) else s }
-        return VoteResult(tally, abstain, out, newSeats, winnerOf(newSeats))
-    }
-
-    /** 승패: 마피아 전멸 → 시민 승 / 마피아 수 ≥ 시민 수 → 마피아 승 */
-    fun winnerOf(seats: List<Seat>): Team? {
-        val mafia = seats.count { it.alive && it.isMafia }
-        val citizen = seats.count { it.alive && !it.isMafia }
-        return if (mafia == 0) Team.CITIZEN else if (mafia >= citizen) Team.MAFIA else null
     }
 
     /** 뽑기 1회: 일반 65 / 희귀 30 / 특별 5 */

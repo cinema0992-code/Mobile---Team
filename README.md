@@ -28,11 +28,14 @@
 
 | 기획서 | 현재 코드 |
 |---|---|
+| 진행 루프: 대표 선출 → 밤 40초 → 아침 30초(공지 + 증강 3택1) → 낮 120초 → 투표 40초 | ✅ 구현 (한 판 완주 가능, 6인판 기준) |
+| — (기획서에 없음) | ➕ 첫날 **대표 후보 토론 40초**를 대표 선출 앞에 추가 (팀장 결정, **기획서 반영 필요**) |
+| 직업 10종 · 밤 판정 6단계 (2-1) | ✅ 구현 (`NightResolver`, 단위 테스트 13개) |
+| 증강 1차 구현 20종 | 🔶 가장 간단한 6종만 구현 (`assets/augments.json`) |
+| 증강 3택1의 30% 직업 전용 슬롯 | ❌ 미구현 (직업 전용 증강 2차 구현 때) |
 | 화면 8종을 Fragment + ViewModel로 | 액티비티 5개 + `AppState` object |
 | 채팅 목록은 RecyclerView | LinearLayout에 직접 추가 |
-| 낮 토론 120초, 밤 40초 · 아침 30초 · 투표 40초 | 낮 60초만 구현 |
-| 대표 선출, 밤 행동, 증강 3택1 | 미구현 |
-| Firebase 연동, 서버가 게임 진행 | 샘플 데이터로 시뮬레이션 |
+| Firebase 연동, 서버가 게임 진행 | 기기 안 `GameEngine` + AI 봇으로 시뮬레이션 |
 
 ## 🤖 AI 사용 규칙
 
@@ -89,10 +92,20 @@
 2. Gradle Sync가 끝나면 에뮬레이터(Medium Phone API 37)에서 ▶ Run
    - AGP 9.4.1 · Gradle 9.6.0 · compileSdk/targetSdk 37 · minSdk 24
    - 경로에 한글이 있어 `gradle.properties`에 `android.overridePathCheck=true`를 넣어 두었습니다.
+3. 한 판을 빨리 확인하려면: 설정 → **테스트 · 게임 진행 속도 → 빠르게(×4)**, **역할 배정 테스트**로 내 진영 고정 가능
+
+### 단위 테스트
+```
+./gradlew testDebugUnitTest
+```
+- `NightResolverTest`(밤 판정 13개) · `GameSimulationTest`(6인판 300판 완주)
+- ⚠️ **폴더 경로에 한글이 있으면 Windows에서 테스트 클래스를 못 찾는 문제**가 있습니다(`ClassNotFoundException`). 앱 빌드는 정상. 저장소를 영문 경로(예: `C:\dev\Mobile-Team`)에 받으면 테스트가 돕니다.
 
 ## 화면 흐름
 01 타이틀 → 02 로그인(게스트 → 외형·닉네임) → 03 홈 ⇄ 04 게임방 ⇄ 05 뽑기 (좌우로 밀기)
-→ 04-1 대기실(방장: 빈자리 AI 채우기) → 06 역할 배정 → 07 인게임(낮 토론 → 방출 투표 → 결과 → 다음 날)
+→ 04-1 대기실(방장: AI 채우기 · 프로필 누르면 정보 보기/퇴장시키기) → 06 역할 배정
+→ 07 인게임: 대표 후보 토론 → 대표 선출 → 밤 → 아침(공지 + 증강 3택1) → 낮 토론 → 투표 → 방출 판독 → … → 결과(전원 직업 공개)
+(게임 도중에는 뒤로 가기 불가)
 
 ## 폴더 구조
 ```
@@ -100,17 +113,24 @@ app/src/main/
 ├─ AndroidManifest.xml          액티비티 5개 등록 (시작 화면 = TitleActivity)
 ├─ java/com/pgh/ghosttable/
 │  ├─ data/                     화면과 상관없는 데이터·규칙
-│  │  ├─ Models.kt              enum / data class (Player, Seat, GameSession …)
+│  │  ├─ Models.kt              enum / data class (Player, Seat, RoleSession …)
 │  │  ├─ GameData.kt            고정 데이터 (방 목록, 직업 설명, AI 대사, 뽑기 아이템)
-│  │  ├─ Rules.kt               규칙 계산 (역할 배정, 투표, 승패, 뽑기 확률) → 나중에 서버로 이전
-│  │  └─ AppState.kt            앱 전체가 함께 쓰는 상태 (object 싱글톤)
+│  │  ├─ Rules.kt               역할 배정(기획서 1-3 인원표), 뽑기 확률
+│  │  ├─ AppState.kt            앱 전체가 함께 쓰는 상태 (object 싱글톤)
+│  │  └─ game/                  인게임 규칙 (나중에 Cloud Functions 로 옮길 부분)
+│  │     ├─ GameModels.kt       단계(Phase)·밤 능력·공지(Notice) 정의
+│  │     ├─ GameEngine.kt       한 판 진행 (단계 전환, 투표, 증강 3택1, 승패)
+│  │     ├─ NightResolver.kt    밤 판정 6단계 순수 함수 (기획서 2-1)
+│  │     ├─ Bots.kt             AI 플레이어 결정 (규칙 기반)
+│  │     └─ Augment.kt          증강 데이터 · augments.json 읽기
 │  └─ ui/                       화면 = 액티비티 1개 + 레이아웃 XML
 │     ├─ common/                UiUtils.kt(도우미 함수), SettingsSheet.kt(설정 시트 처리)
 │     ├─ title/                 TitleActivity      ← activity_title.xml, sheet_login.xml
 │     ├─ lobby/                 LobbyActivity      ← activity_lobby.xml, page_*.xml, sheet_*.xml
 │     ├─ room/                  WaitingRoomActivity← activity_waiting_room.xml, item_slot.xml
 │     ├─ role/                  RoleActivity       ← activity_role.xml, item_teammate.xml
-│     └─ game/                  GameActivity       ← activity_game.xml, item_chat_*.xml …
+│     └─ game/                  GameActivity · NoticeText ← activity_game.xml, overlay_end.xml, item_augment_*.xml …
+├─ assets/augments.json         증강 데이터 (코드 수정 없이 수치 조정)
 └─ res/
    ├─ layout/    activity_*  화면 전체 / page_* 로비 페이지 / sheet_* 하단 시트
    │             overlay_* 전체 덮개 / item_* 목록 한 줄 (코드에서 inflate)
@@ -139,10 +159,13 @@ app/src/main/
 | Ch9 drawable shape · gradient · selector | `bg_panel`, `gradient_fade_down`, `btn_cyan`(비활성·눌림·기본) |
 | Ch9 color selector | `color/btn_text_cyan`, `color/nav_text` (선택된 탭만 밝게) |
 | Ch9 dp ↔ px | `Context.dp()` — 코드에서 크기 지정할 때 |
+| Ch10 AlertDialog | 방 나가기 확인, 퇴장 확인, 인게임 참가자 정보 · 내 역할 |
+| Ch10 목록 다이얼로그 `setItems()` | 대기실 프로필 메뉴(퇴장시키기 · 정보 보기 · 나가기), 매수 대상 고르기 |
+| Ch10 퍼미션 · API 레벨 분기 · 진동 | `VIBRATE` 퍼미션, `Build.VERSION.SDK_INT`로 VibratorManager / VibrationEffect 분기 (`Context.vibrate()`) |
 
 ## 아직 수업 전이라 단순하게 만든 부분
 - **목록**: RecyclerView 대신 `LinearLayout`/`GridLayout`에 item 레이아웃을 inflate해서 추가. 채팅이 길어지면 RecyclerView로 바꿀 예정.
 - **상태 저장**: ViewModel 대신 `AppState` object. 앱 프로세스가 종료되면 초기화됨.
 - **네트워크**: 없음. 방 목록·다른 플레이어·AI 대사는 `GameData.kt`의 샘플 데이터. Firebase 연동 시 `data/`만 바뀌도록 화면과 분리해 둠.
 - **글꼴**: 디자인의 Orbitron / IBM Plex Sans KR 대신 기본 글꼴. ttf를 `res/font`에 넣고 `styles.xml`의 `fontFamily`만 바꾸면 적용됨.
-- 밤 행동, 대표 선출, 증강 3택1은 예시 UI와 같이 아직 미구현.
+- **AI 봇**: 규칙 기반의 단순한 판단(경찰 봇은 낮에 조사 결과를 주장, 투표는 의심도 기준). 밸런스 조정 전.

@@ -1,6 +1,6 @@
 package com.pgh.ghosttable.data
 
-import kotlin.random.Random
+import com.pgh.ghosttable.data.game.GameEngine
 
 /**
  * 앱 전체가 함께 쓰는 상태 (내 프로필 · 설정 · 들어간 방 · 진행 중인 게임).
@@ -27,12 +27,13 @@ object AppState {
     var vibrate = true
     var pushToTalk = false
     var forceTeam: Team? = null  // 테스트용 '내 진영 고정'
+    var testSpeed = 1            // 테스트용 진행 속도 (1 = 기획서 시간 그대로, 4 = 4배 빠르게)
 
     // ---------- 대기실 · 게임 ----------
     var room: WaitRoom? = null
     var ready = false
     var role: RoleSession? = null
-    var game: GameSession? = null
+    var game: GameEngine? = null
     private var aiSeq = 0
 
     // ===== 게임방 =====
@@ -87,9 +88,11 @@ object AppState {
         return list.size - r.players.size
     }
 
-    fun removeAI(index: Int) {
+    /** 방장이 다른 플레이어를 퇴장시킨다 (AI · 사람 모두) */
+    fun kick(index: Int) {
         val r = room ?: return
-        if (r.isHost && r.players.getOrNull(index)?.kind == Kind.AI) {
+        val p = r.players.getOrNull(index) ?: return
+        if (r.isHost && p.kind != Kind.ME) {
             room = r.copy(players = r.players.filterIndexed { k, _ -> k != index })
         }
     }
@@ -108,65 +111,18 @@ object AppState {
     }
 
     // ===== 인게임 =====
-    fun startGame(broadcast: String, dayStart: String) {
+    /** 역할 배정 결과로 게임 엔진을 만들고 첫 단계(대표 선출)를 시작한다 */
+    fun startGame() {
         val rs = role ?: return
-        game = GameSession(
-            day = 1, phase = GamePhase.DAY, seats = rs.seats, meIndex = rs.meIndex,
-            messages = listOf(Msg(-1, broadcast, SysKind.BROADCAST), Msg(-1, dayStart, SysKind.PHASE))
-        )
+        game = GameEngine(rs.seats, rs.meIndex).also { it.start() }
         role = null
     }
 
+    /** 게임이 끝난 뒤 대기실로 돌아갈 때 */
     fun exitGame() {
         game = null
         role = null
         ready = false
-    }
-
-    /** AI 한 명이 말한다. @return 마피아 채팅에 올라갔으면 true */
-    fun botSay(reply: Boolean): Boolean {
-        val g = game ?: return false
-        if (g.phase != GamePhase.DAY) return false
-        val toMafia = !reply && g.me.isMafia && Random.nextDouble() < 0.25
-        val who = g.seats.indices
-            .filter { g.seats[it].alive && it != g.meIndex && (!toMafia || g.seats[it].isMafia) }
-            .randomOrNull() ?: return false
-        val target = g.seats.indices.filter { g.seats[it].alive && it != who }.randomOrNull()?.let { g.seats[it] } ?: g.me
-        val lines = if (reply) GameData.replyLines else if (toMafia) GameData.mafiaLines else GameData.botLines
-        val m = Msg(who, lines.random().replace("{t}", target.nick).replace("{me}", g.me.nick))
-        game = if (toMafia) g.copy(mafiaMessages = g.mafiaMessages + m) else g.copy(messages = g.messages + m)
-        return toMafia
-    }
-
-    /** @return 전송 성공 여부 */
-    fun send(text: String, toMafia: Boolean): Boolean {
-        val g = game ?: return false
-        val t = text.trim()
-        if (g.phase != GamePhase.DAY || t.isEmpty() || !g.me.alive) return false
-        val m = Msg(g.meIndex, t.take(Rules.CHAT_MAX))
-        game = if (toMafia) g.copy(mafiaMessages = g.mafiaMessages + m) else g.copy(messages = g.messages + m)
-        return true
-    }
-
-    fun startVote() {
-        game = game?.copy(phase = GamePhase.VOTE, vote = null)
-    }
-
-    fun castVote(choice: Int?) {
-        val g = game ?: return
-        val r = Rules.vote(g.seats, g.meIndex, choice)
-        game = g.copy(
-            phase = GamePhase.RESULT, tally = r.tally, abstain = r.abstain,
-            out = r.out, seats = r.seats, winner = r.winner
-        )
-    }
-
-    fun nextDay(nightPassed: String, dayStart: String) {
-        val g = game ?: return
-        game = g.copy(
-            day = g.day + 1, phase = GamePhase.DAY, vote = null, tally = null, out = null,
-            messages = g.messages + Msg(-1, nightPassed, SysKind.PHASE) + Msg(-1, dayStart, SysKind.PHASE)
-        )
     }
 
     // ===== 뽑기 =====

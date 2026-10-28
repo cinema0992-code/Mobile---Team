@@ -8,9 +8,11 @@ import android.os.Looper
 import android.widget.GridLayout
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.pgh.ghosttable.R
 import com.pgh.ghosttable.data.AppState
+import com.pgh.ghosttable.data.Gender
 import com.pgh.ghosttable.data.Kind
 import com.pgh.ghosttable.data.Player
 import com.pgh.ghosttable.data.Rules
@@ -38,10 +40,10 @@ class WaitingRoomActivity : AppCompatActivity() {
         setContentView(binding.root)
         binding.root.applySystemBarPadding()
 
-        binding.btnLeave.setOnClickListener { leave() }
+        binding.btnLeave.setOnClickListener { confirmLeave() }
         // [Ch8 뒤로 가기] 버튼·제스처 모두 '방 나가기'로 처리
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() = leave()
+            override fun handleOnBackPressed() = confirmLeave()
         })
         binding.btnFillAi.setOnClickListener {
             val added = AppState.fillAI()
@@ -65,9 +67,77 @@ class WaitingRoomActivity : AppCompatActivity() {
         render()
     }
 
+    /**
+     * [Ch10 AlertDialog] 방 나가기 확인. 방장은 방장 권한이 다음 참가자에게 넘어간다는 안내를 함께 보여 준다.
+     */
+    private fun confirmLeave() {
+        val host = AppState.room?.isHost == true
+        AlertDialog.Builder(this)
+            .setTitle(R.string.leave_title)
+            .setMessage(if (host) R.string.leave_message_host else R.string.leave_message)
+            .setPositiveButton(R.string.leave_ok) { _, _ -> leave() }
+            .setNegativeButton(R.string.dialog_cancel, null)
+            .show()
+    }
+
     private fun leave() {
         AppState.leaveRoom()
         finish()
+    }
+
+    /**
+     * [Ch10 목록 다이얼로그 setItems()] 다른 사람 프로필을 누르면 나오는 메뉴.
+     *   방장: 퇴장시키기 · 정보 보기 · 나가기   /   참가자: 정보 보기 · 나가기
+     * (여기서 '나가기'는 메뉴 닫기)
+     */
+    private fun showProfileMenu(room: WaitRoom, index: Int) {
+        val p = room.players.getOrNull(index) ?: return
+        val items = if (room.isHost) {
+            arrayOf(getString(R.string.menu_kick), getString(R.string.menu_info), getString(R.string.menu_close))
+        } else {
+            arrayOf(getString(R.string.menu_info), getString(R.string.menu_close))
+        }
+        AlertDialog.Builder(this)
+            .setTitle(p.name)
+            .setItems(items) { _, which ->
+                when (items[which]) {
+                    getString(R.string.menu_kick) -> confirmKick(index, p)
+                    getString(R.string.menu_info) -> showProfileInfo(room, index, p)
+                }
+            }
+            .show()
+    }
+
+    private fun confirmKick(index: Int, p: Player) {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.kick_title)
+            .setMessage(getString(R.string.kick_message, p.name))
+            .setPositiveButton(R.string.menu_kick) { _, _ ->
+                AppState.kick(index)
+                toast(getString(R.string.toast_kicked, p.name))
+                render()
+            }
+            .setNegativeButton(R.string.dialog_cancel, null)
+            .show()
+    }
+
+    /** 정보 보기 — 서버 연동 전이라 레벨·전적은 이름으로 만든 샘플 값 */
+    private fun showProfileInfo(room: WaitRoom, index: Int, p: Player) {
+        val seed = p.name.hashCode().let { if (it < 0) -it else it }
+        val level = 3 + seed % 28
+        val plays = 10 + seed % 90
+        val rate = 35 + seed % 30
+        val type = when {
+            p.kind == Kind.AI -> getString(R.string.info_type_ai, p.persona)
+            !room.isHost && index == 0 -> getString(R.string.slot_host)   // 참가자 시점에서 첫 칸이 방장
+            else -> getString(R.string.slot_player)
+        }
+        val gender = getString(if (p.gender == Gender.MALE) R.string.male_ko else R.string.female_ko)
+        AlertDialog.Builder(this)
+            .setTitle(p.name)
+            .setMessage(getString(R.string.profile_info, type, gender, level, plays, rate))
+            .setPositiveButton(R.string.dialog_close, null)
+            .show()
     }
 
     // ---------------- 화면 그리기 ----------------
@@ -173,13 +243,9 @@ class WaitingRoomActivity : AppCompatActivity() {
         s.txtTag.setTextColor(color(fg))
         s.txtTag.backgroundTintList = ColorStateList.valueOf(color(bg))
 
-        // 방장은 AI 칸을 눌러서 뺄 수 있음
-        val removable = room.isHost && ai
-        s.txtRemove.show(removable)
-        if (removable) s.root.setOnClickListener {
-            AppState.removeAI(index)
-            render()
-        }
+        // 다른 사람 칸을 누르면 프로필 메뉴 (방장: 퇴장시키기 · 정보 보기 · 나가기)
+        s.txtRemove.show(false)
+        if (!me) s.root.setOnClickListener { showProfileMenu(room, index) }
     }
 
     // ---------------- 시작 / 준비 ----------------

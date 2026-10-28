@@ -20,6 +20,7 @@ import com.pgh.ghosttable.databinding.ItemTeammateBinding
 import com.pgh.ghosttable.ui.common.applySystemBarPadding
 import com.pgh.ghosttable.ui.common.color
 import com.pgh.ghosttable.ui.common.fullImage
+import com.pgh.ghosttable.ui.common.loadAugments
 import com.pgh.ghosttable.ui.common.show
 import com.pgh.ghosttable.ui.game.GameActivity
 
@@ -133,7 +134,7 @@ class RoleActivity : AppCompatActivity() {
         binding.txtMark.setTextColor(accent)
         binding.txtTeamTag.setText(if (maf) R.string.role_team_mafia else R.string.role_team_citizen)
         binding.txtTeamTag.backgroundTintList = ColorStateList.valueOf(accent)
-        binding.txtJob.text = me.job
+        binding.txtJob.text = me.jobName
         binding.txtJobEn.text = job.en
         binding.txtAbility.text = job.ability
         binding.txtNote.text = job.note
@@ -149,7 +150,7 @@ class RoleActivity : AppCompatActivity() {
             rs.seats.filterIndexed { i, s -> s.isMafia && i != rs.meIndex }.forEach { s ->
                 val row = ItemTeammateBinding.inflate(layoutInflater, binding.teammateList, false)
                 row.txtNick.text = s.nick
-                row.txtJob.text = s.job
+                row.txtJob.text = s.jobName
                 binding.teammateList.addView(row.root)
             }
         }
@@ -172,12 +173,9 @@ class RoleActivity : AppCompatActivity() {
     }
 
     private fun enterGame() {
-        val rs = session ?: return
-        val mafiaCount = rs.seats.count { it.isMafia }
-        AppState.startGame(
-            broadcast = getString(R.string.game_broadcast, mafiaCount),
-            dayStart = getString(R.string.game_day_start_first)
-        )
+        if (session == null) return
+        loadAugments()          // assets/augments.json
+        AppState.startGame()    // 게임 엔진 생성 → 첫날 아침 대표 선출부터
         startActivity(Intent(this, GameActivity::class.java))
         finish()   // 게임 화면에서 뒤로 가도 역할 배정으로 돌아오지 않게
     }

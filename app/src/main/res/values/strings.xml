@@ -161,7 +161,7 @@
     <string name="room_code">CODE %1$s</string>
     <string name="room_fill_ai">빈자리 AI로 채우기</string>
     <string name="room_clear_ai">AI 비우기</string>
-    <string name="room_ai_hint">빈 칸을 눌러 AI를 1명씩 추가하고, AI 칸을 누르면 뺍니다. AI 표시는 대기실에서만 보이고, 게임이 시작되면 무작위 닉네임 속에 섞입니다.</string>
+    <string name="room_ai_hint">빈 칸을 누르면 AI가 1명씩 들어옵니다. 다른 사람 칸을 누르면 정보 보기 · 퇴장시키기 메뉴가 열립니다. AI 표시는 대기실에서만 보이고, 게임이 시작되면 무작위 닉네임 속에 섞입니다.</string>
     <string name="room_chat">LOBBY CHAT</string>
     <string name="room_chat_1_name">neon_kim</string>
     <string name="room_chat_1">6명 모이면 바로 시작해요</string>
@@ -228,27 +228,20 @@
     <string name="game_day_vote">DAY %1$d · VOTE</string>
     <string name="game_day_title">%1$d일차 낮 토론 · 생존 %2$d</string>
     <string name="game_vote_title">방출 투표</string>
-    <string name="game_timer">0:%1$02d</string>
     <string name="game_timer_none">—</string>
     <string name="game_my_role">MY ROLE</string>
-    <string name="game_role_toast">%1$s · %2$s — %3$s</string>
     <string name="game_out">OUT</string>
     <string name="game_tab_all">전체 채팅</string>
     <string name="game_tab_mafia">마피아 채팅</string>
     <string name="game_hint_chat">토론 메시지를 입력하세요</string>
     <string name="game_hint_mafia">팀에게만 보이는 메시지</string>
-    <string name="game_hint_dead">방출된 플레이어는 관전만 가능합니다</string>
     <string name="game_send">전송</string>
-    <string name="game_chat_count">%1$d/80</string>
     <string name="game_me_suffix">%1$s (나)</string>
     <string name="game_broadcast_label">SECTOR 7 BROADCAST · 구역 관제 방송</string>
     <string name="game_system_label">SYSTEM</string>
     <string name="game_mafia_channel_label">MAFIA CHANNEL</string>
     <string name="game_mafia_channel">마피아 전용 채널입니다. 로봇·광신도만 볼 수 있습니다.</string>
     <string name="game_broadcast">구역 관제 방송 — 제7구역에 로그 안드로이드 잠입이 확인되었습니다. 추정 개체 수 %1$d.</string>
-    <string name="game_day_start_first">1일차 낮이 밝았습니다. 토론 시간은 60초입니다. 발언은 한 번에 80자까지 가능합니다.</string>
-    <string name="game_night_passed">%1$d일차 밤 · 블랙아웃이 지나갔습니다. (밤 행동 화면은 다음 단계에서 구현)</string>
-    <string name="game_day_start">%1$d일차 낮이 밝았습니다. 토론 시간은 60초입니다.</string>
     <string name="game_vote_desc">방출기로 보낼 사람을 고르세요. 최다 득표자가 방출되고, 동률이면 방출기가 가동되지 않습니다.</string>
     <string name="game_abstain">기권</string>
     <string name="game_vote_for">%1$s 님에게 투표</string>
@@ -269,7 +262,6 @@
     <string name="result_me_out">당신이 방출되었습니다</string>
     <string name="result_citizen_win">시민 진영 승리 — 로봇 전원 방출</string>
     <string name="result_mafia_win">마피아 진영 승리</string>
-    <string name="result_next">밤으로 → %1$d일차</string>
     <string name="result_to_room">대기실로</string>
     <string name="result_to_lobby">로비로 나가기</string>
     <!-- 아이콘 글자 -->
@@ -281,4 +273,153 @@
     <string name="stat_rate_value" formatted="false">56%</string>
     <string name="stat_citizen_win_value">18</string>
     <string name="stat_mafia_win_value">9</string>
+
+    <!-- 공통 다이얼로그 [Ch10] -->
+    <string name="dialog_close">나가기</string>
+    <string name="dialog_cancel">취소</string>
+    <string name="none">없음</string>
+
+    <!-- 대기실: 나가기 · 프로필 메뉴 -->
+    <string name="leave_title">방 나가기</string>
+    <string name="leave_message">이 방에서 나가시겠습니까?</string>
+    <string name="leave_message_host">방장이 나가면 방장 권한이 다음 참가자에게 넘어갑니다. 나가시겠습니까?</string>
+    <string name="leave_ok">나가기</string>
+    <string name="menu_kick">퇴장시키기</string>
+    <string name="menu_info">정보 보기</string>
+    <string name="menu_close">나가기</string>
+    <string name="kick_title">퇴장시키기</string>
+    <string name="kick_message">%1$s 님을 방에서 내보낼까요?</string>
+    <string name="toast_kicked">%1$s 님을 퇴장시켰습니다.</string>
+    <string name="info_type_ai">AI 플레이어 · %1$s</string>
+    <string name="profile_info">구분: %1$s\n외형: %2$s\n레벨: Lv.%3$d\n플레이: %4$d판 · 승률 %5$d%%</string>
+
+    <!-- 설정: 테스트용 진행 속도 -->
+    <string name="settings_speed">테스트 · 게임 진행 속도</string>
+    <string name="speed_normal">기획서 시간 (×1)</string>
+    <string name="speed_fast">빠르게 (×4)</string>
+
+    <!-- 인게임: 단계 이름 -->
+    <string name="phase_rep_talk_en">DAY 1 · CANDIDATE TALK</string>
+    <string name="phase_rep_talk">1일차 아침 · 대표 후보 토론</string>
+    <string name="notice_rep_talk_start">1일차 아침 · 구역 대표를 뽑기 전 토론 시간입니다. 누가 대표를 맡으면 좋을지 이야기해 보세요. (40초)</string>
+    <string name="phase_rep_en">DAY 1 · REPRESENTATIVE</string>
+    <string name="phase_rep">1일차 아침 · 구역 대표 선출</string>
+    <string name="phase_night_en">NIGHT %1$d · BLACKOUT</string>
+    <string name="phase_night">%1$d일차 밤 · 비밀 행동</string>
+    <string name="phase_morning_en">MORNING %1$d · AUGMENT</string>
+    <string name="phase_morning">%1$d일차 아침 · 공지와 증강</string>
+    <string name="phase_eject">방출기 판독</string>
+    <string name="phase_end_en">GAME OVER</string>
+    <string name="phase_end">게임 종료</string>
+    <string name="game_timer_full">%1$d:%2$02d</string>
+    <string name="game_no_back">게임 도중에는 나갈 수 없습니다.</string>
+
+    <!-- 인게임: 탭 · 표시 -->
+    <string name="game_tab_dead">사망자 채팅</string>
+    <string name="game_tab_progress">진행 상황</string>
+    <string name="game_tab_action">밤 행동</string>
+    <string name="badge_rep">대표</string>
+    <string name="badge_reporter">기자</string>
+    <string name="chat_rep_suffix">%1$s · 대표</string>
+    <string name="label_private">PRIVATE · 나에게만 보이는 알림</string>
+    <string name="label_announce">ANNOUNCEMENT · 전체 공지</string>
+    <string name="game_dead_channel_label">DEAD CHANNEL</string>
+    <string name="game_dead_channel">사망자 전용 채널입니다. 살아 있는 사람에게는 보이지 않습니다.</string>
+    <string name="game_hint_readonly">지금은 이 채널에 쓸 수 없습니다</string>
+    <string name="game_hint_dead_chat">사망자끼리만 보이는 메시지</string>
+    <string name="game_chat_count_limit">%1$d/%2$d</string>
+    <string name="game_my_augments">MY AUGMENTS · 이번에 쓸 수 있는 증강</string>
+
+    <!-- 인게임: 대상 고르기 안내 -->
+    <string name="guide_rep">구역 대표를 뽑으세요. 대표는 낮 투표에서 투표권 2표를 가집니다. 동률이면 무작위로 정해집니다.</string>
+    <string name="guide_spectate">관전 중입니다. 사망자 채팅에서 대화할 수 있습니다.</string>
+    <string name="guide_kill">오늘 밤 습격할 대상을 고르세요. 팀의 킬 투표로 대상이 정해지고, 집행자 한 명이 찾아가며 흔적이 남습니다.</string>
+    <string name="guide_investigate">조사할 사람을 고르세요. 아침에 로봇인지 알려 드립니다. (광신도는 인간으로 나옵니다)</string>
+    <string name="guide_protect">보호할 사람을 고르세요. 그 밤의 공격이 무효가 됩니다. 자신은 보호할 수 없습니다.</string>
+    <string name="guide_report">취재할 사람을 고르세요. 다음 날 아침 대상의 그 밤 행동과 기자의 정체가 함께 공개됩니다.</string>
+    <string name="guide_report_odd">오늘은 홀수 밤이라 취재할 수 없습니다. (기자는 짝수 밤에만 취재)</string>
+    <string name="guide_watch">감시할 집을 고르세요. 그 집에 다녀간 사람의 신원을 알려 드립니다.</string>
+    <string name="guide_jam">재밍할 사람을 고르세요. 그 밤 대상의 능력이 무효가 됩니다. 같은 사람을 연속으로 고를 수 없습니다.</string>
+    <string name="guide_forge">흔적을 위조할 사람(자신 또는 팀원)을 고르세요. 드론에 찍히지 않고, 기자 취재에는 무행동으로 나옵니다.</string>
+    <string name="guide_no_action">이번 밤 할 수 있는 행동이 없습니다. 가진 증강만 사용할 수 있습니다.</string>
+    <string name="night_mode_kill">킬 투표</string>
+    <string name="night_confirm">행동 확정</string>
+    <string name="pick_done">완료 · 다른 플레이어 대기 중</string>
+    <string name="rep_vote_for">%1$s 님을 대표로</string>
+    <string name="vote_weight">" (%1$d표)"</string>
+    <string name="summary_kill">킬: %1$s</string>
+    <string name="summary_ability">%1$s: %2$s</string>
+    <string name="ability_investigate">조사</string>
+    <string name="ability_protect">보호</string>
+    <string name="ability_report">취재</string>
+    <string name="ability_watch">감시</string>
+    <string name="ability_jam">재밍</string>
+    <string name="ability_forge">위조</string>
+
+    <!-- 인게임: 증강 -->
+    <string name="augment_use">사용</string>
+    <string name="augment_using">사용함</string>
+    <string name="augment_bribe_title">매수할 대상 (익명 +1표)</string>
+    <string name="augment_bribe_target">→ %1$s</string>
+    <string name="augment_once">● 1회 소모</string>
+    <string name="augment_persist">◇ 지속</string>
+    <string name="morning_report">MORNING REPORT · 아침 공지</string>
+    <string name="morning_augment">AUGMENT · 증강 3택1 (하나를 고르세요)</string>
+    <string name="morning_pick_hint">카드를 눌러 증강을 고르세요. 시간 안에 고르지 않으면 무작위로 정해집니다.</string>
+    <string name="morning_picked">선택 완료: %1$s — 다른 플레이어를 기다리는 중</string>
+    <string name="my_augments_title">보유 증강</string>
+    <string name="my_notes_title">내 기록 (개인 알림)</string>
+    <string name="my_role_title">%1$s · %2$s</string>
+
+    <!-- 인게임: 공지 문장 -->
+    <string name="notice_rep_start">1일차 아침 · 구역 대표를 선출합니다. 대표는 투표권 2표를 가집니다.</string>
+    <string name="notice_night_start">%1$d일차 밤 · 블랙아웃이 시작되었습니다. 감시망이 꺼집니다.</string>
+    <string name="notice_morning_start">%1$d일차 아침이 밝았습니다.</string>
+    <string name="notice_day_start">%1$d일차 낮 토론이 시작되었습니다. (120초)</string>
+    <string name="notice_vote_start">방출 투표가 시작되었습니다. 최다 득표자가 방출됩니다.</string>
+    <string name="notice_rep_elected">%1$s 님이 구역 대표로 선출되었습니다. (투표권 2표)</string>
+    <string name="notice_death">지난밤 %1$s 님이 사망했습니다.</string>
+    <string name="notice_no_death">지난밤 아무도 사망하지 않았습니다.</string>
+    <string name="notice_scoop">[특종] 기자 %1$s 님 보도 — %2$s 님은 어젯밤 %3$s 님의 집에 다녀갔습니다.</string>
+    <string name="notice_scoop_none">[특종] 기자 %1$s 님 보도 — %2$s 님은 어젯밤 아무 행동도 하지 않았습니다.</string>
+    <string name="notice_bribe">누군가 특별 증강 [매수]를 사용했습니다.</string>
+    <string name="notice_ejected">%1$s 님이 방출되었습니다. 판독 결과: %2$s</string>
+    <string name="notice_no_ejection">최다 득표 동률 — 방출기가 가동되지 않았습니다.</string>
+    <string name="notice_visited">어젯밤 누군가 당신의 집에 다녀갔습니다.</string>
+    <string name="notice_visited_count">어젯밤 누군가 당신의 집에 다녀갔습니다. (현관 CCTV: 방문자 %1$d명)</string>
+    <string name="notice_police">[조사] %1$s 님 — %2$s</string>
+    <string name="notice_drone">[감시] %1$s 님 집 방문자: %2$s</string>
+    <string name="notice_drone_none">[감시] %1$s 님 집 — 방문자 없음</string>
+    <string name="notice_jammed">어젯밤 신호 재밍을 당해 능력이 무효가 되었습니다.</string>
+    <string name="notice_survived_veteran">어젯밤 공격을 버텨냈습니다. (방어 1회 소모)</string>
+    <string name="notice_survived_firewall">[방화벽]이 어젯밤 공격을 막아냈습니다.</string>
+    <string name="notice_survived_protect">누군가의 보호로 공격을 피했습니다.</string>
+    <string name="notice_kill_failed">%1$s 님 습격에 실패했습니다.</string>
+    <string name="notice_augment">증강 획득: %1$s</string>
+    <string name="verdict_robot">로봇</string>
+    <string name="verdict_human">인간</string>
+    <string name="verdict_suspicious">수상함</string>
+
+    <!-- 인게임: 방출 · 종료 -->
+    <string name="result_bribe">매수 사용됨</string>
+    <string name="result_to_night">밤으로 →</string>
+    <string name="result_see_end">결과 보기</string>
+    <string name="end_citizen_en">CITIZENS WIN</string>
+    <string name="end_mafia_en">ROGUE ANDROIDS WIN</string>
+    <string name="end_you_win">승리했습니다!</string>
+    <string name="end_you_lose">패배했습니다.</string>
+    <string name="end_roles">ALL ROLES · 전원 정체 공개</string>
+    <string name="end_role_job">%1$s · %2$s</string>
+    <string name="end_alive">생존</string>
+    <string name="end_dead">사망</string>
+
+    <!-- 인게임: 참가자 정보 -->
+    <string name="info_alive">상태: 생존</string>
+    <string name="info_dead">상태: 사망</string>
+    <string name="info_ejected_robot">방출됨 · 판독 결과 로봇</string>
+    <string name="info_ejected_human">방출됨 · 판독 결과 인간</string>
+    <string name="info_rep">구역 대표 (투표권 2표)</string>
+    <string name="info_reporter">정체 공개: 기자</string>
+    <string name="info_job">직업: %1$s</string>
 </resources>
+

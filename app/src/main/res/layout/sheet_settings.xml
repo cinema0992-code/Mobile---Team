@@ -192,6 +192,35 @@
                 android:text="@string/team_mafia" />
         </RadioGroup>
 
+        <!-- 테스트용 진행 속도 (기획서 시간은 그대로 두고, 한 판을 빨리 확인할 때만) -->
+        <TextView
+            style="@style/Text.Body"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/settings_speed" />
+
+        <RadioGroup
+            android:id="@+id/groupSpeed"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_segment_group"
+            android:orientation="horizontal"
+            android:padding="4dp">
+
+            <RadioButton
+                android:id="@+id/radioSpeedNormal"
+                style="@style/Segment.Gt"
+                android:text="@string/speed_normal" />
+
+            <RadioButton
+                android:id="@+id/radioSpeedFast"
+                style="@style/Segment.Gt"
+                android:layout_marginStart="4dp"
+                android:text="@string/speed_fast" />
+        </RadioGroup>
+
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"

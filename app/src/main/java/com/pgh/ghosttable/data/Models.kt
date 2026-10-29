@@ -63,7 +63,19 @@ enum class Grade(val label: String, @param:ColorRes val colorRes: Int) {
     SPECIAL("SPECIAL", R.color.amber)
 }
 
-data class GachaItem(val grade: Grade, val name: String, val type: String)
+data class GachaItem(val grade: Grade, val name: String, val type: String) {
+    /** 이 아이템을 끼우는 옷장 칸 */
+    val slot: WardrobeSlot
+        get() = when (type) {
+            "칭호", "한정 칭호" -> WardrobeSlot.TITLE
+            "의상", "한정 의상", "의상 소품" -> WardrobeSlot.OUTFIT
+            "신분증 스킨" -> WardrobeSlot.ID_CARD
+            else -> WardrobeSlot.MOTION      // 이모트 · SD 모션 · SD 이펙트
+        }
+}
+
+/** 옷장 칸: 칸마다 아이템 1개씩 장착 */
+enum class WardrobeSlot { TITLE, OUTFIT, MOTION, ID_CARD }
 
 // ---------- 화면 진행 상태 ----------
 

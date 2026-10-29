@@ -84,7 +84,9 @@
                 android:layout_marginTop="8dp"
                 android:textSize="16sp" />
 
+            <!-- 장착한 칭호 (옷장에서 바꿈) -->
             <TextView
+                android:id="@+id/txtTitleBadge"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
@@ -143,6 +145,32 @@
                     android:text="@string/home_exp_value"
                     android:textColor="@color/text" />
             </LinearLayout>
+
+            <!-- 장착한 의상 (옷장에서 바꿈) -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/Text.Caption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/slot_outfit" />
+
+                <TextView
+                    android:id="@+id/txtOutfit"
+                    style="@style/Text.Caption"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:gravity="end"
+                    android:maxLines="1"
+                    android:textColor="@color/text" />
+            </LinearLayout>
         </LinearLayout>
 
         <!-- [Ch7 GridLayout] 전적 2×2 표 -->
@@ -176,39 +204,34 @@
             </LinearLayout>
         </GridLayout>
 
-        <!-- 외형 바꾸기 -->
+        <!-- 옷장: 뽑기로 얻은 외형 아이템 장착 (성별은 가입 때 정해져 바꿀 수 없음) -->
         <LinearLayout
+            android:id="@+id/btnWardrobe"
             android:layout_width="match_parent"
-            android:layout_height="36dp"
+            android:layout_height="40dp"
             android:layout_marginTop="10dp"
+            android:background="@drawable/btn_outline"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
             android:orientation="horizontal">
 
             <TextView
-                android:id="@+id/btnMale"
                 style="@style/Text.Display"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:background="@drawable/bg_gender_male"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center"
-                android:text="@string/male_en"
-                android:textSize="11sp" />
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:letterSpacing="0.15"
+                android:text="@string/wardrobe_en"
+                android:textColor="@color/amber"
+                android:textSize="10sp" />
 
             <TextView
-                android:id="@+id/btnFemale"
-                style="@style/Text.Display"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_marginStart="6dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_gender_female"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center"
-                android:text="@string/female_en"
-                android:textSize="11sp" />
+                style="@style/Text.Body.Bold"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="@string/wardrobe"
+                android:textSize="13sp" />
         </LinearLayout>
     </LinearLayout>
 

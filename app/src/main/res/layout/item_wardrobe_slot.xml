@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 옷장: 장착 칸 한 줄 (칸 이름 · 장착한 아이템) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:paddingVertical="5dp">
+
+    <TextView
+        android:id="@+id/txtSlot"
+        style="@style/Text.Caption"
+        android:layout_width="72dp"
+        android:layout_height="wrap_content" />
+
+    <TextView
+        android:id="@+id/txtItem"
+        style="@style/Text.Body"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textSize="13sp" />
+</LinearLayout>

@@ -242,6 +242,11 @@
         android:visibility="gone" />
 
     <include
+        android:id="@+id/wardrobeSheet"
+        layout="@layout/sheet_wardrobe"
+        android:visibility="gone" />
+
+    <include
         android:id="@+id/pullOverlay"
         layout="@layout/overlay_pull"
         android:visibility="gone" />

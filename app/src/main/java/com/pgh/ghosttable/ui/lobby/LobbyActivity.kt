@@ -21,9 +21,12 @@ import com.pgh.ghosttable.data.Gender
 import com.pgh.ghosttable.data.Grade
 import com.pgh.ghosttable.data.RoomInfo
 import com.pgh.ghosttable.data.Rules
+import com.pgh.ghosttable.data.WardrobeSlot
 import com.pgh.ghosttable.databinding.ActivityLobbyBinding
 import com.pgh.ghosttable.databinding.ItemGachaCardBinding
 import com.pgh.ghosttable.databinding.ItemRoomBinding
+import com.pgh.ghosttable.databinding.ItemWardrobeBinding
+import com.pgh.ghosttable.databinding.ItemWardrobeSlotBinding
 import com.pgh.ghosttable.ui.common.SettingsSheet
 import com.pgh.ghosttable.ui.common.applySystemBarPadding
 import com.pgh.ghosttable.ui.common.color
@@ -76,6 +79,7 @@ class LobbyActivity : AppCompatActivity() {
                     binding.createSheet.root.isShown -> binding.createSheet.root.show(false)
                     binding.codeSheet.root.isShown -> binding.codeSheet.root.show(false)
                     binding.ratesSheet.root.isShown -> binding.ratesSheet.root.show(false)
+                    binding.wardrobeSheet.root.isShown -> binding.wardrobeSheet.root.show(false)
                     binding.pullOverlay.root.isShown -> closePull()
                     page != 0 -> showPage(0)
                     else -> finish()
@@ -134,21 +138,71 @@ class LobbyActivity : AppCompatActivity() {
 
     private fun anyOverlayOpen() = settings.isOpen ||
         binding.createSheet.root.isShown || binding.codeSheet.root.isShown ||
-        binding.ratesSheet.root.isShown || binding.pullOverlay.root.isShown
+        binding.ratesSheet.root.isShown || binding.pullOverlay.root.isShown || binding.wardrobeSheet.root.isShown
 
     // ================= 03 홈 =================
 
     private fun setupHome() {
         val h = binding.pageHome
-        h.btnMale.setOnClickListener {
-            AppState.gender = Gender.MALE
-            refreshProfile()
-        }
-        h.btnFemale.setOnClickListener {
-            AppState.gender = Gender.FEMALE
-            refreshProfile()
-        }
+        h.btnWardrobe.setOnClickListener { openWardrobe() }
         h.btnPlay.setOnClickListener { showPage(1) }
+
+        val w = binding.wardrobeSheet
+        w.root.setOnClickListener { w.root.show(false) }   // 어두운 바깥을 누르면 닫힘
+        w.btnClose.setOnClickListener { w.root.show(false) }
+        w.btnGoGacha.setOnClickListener {
+            w.root.show(false)
+            showPage(2)
+        }
+    }
+
+    // ----- 옷장 -----
+    private fun openWardrobe() {
+        renderWardrobe()
+        binding.wardrobeSheet.root.show(true)
+    }
+
+    /** 장착 칸 4개 + 가진 아이템 목록 (같은 아이템은 한 줄에 개수로) */
+    private fun renderWardrobe() {
+        val w = binding.wardrobeSheet
+        w.slotList.removeAllViews()
+        for (slot in WardrobeSlot.values()) {
+            val row = ItemWardrobeSlotBinding.inflate(layoutInflater, w.slotList, false)
+            row.txtSlot.setText(slotName(slot))
+            val item = AppState.equipped[slot]
+            row.txtItem.text = item?.name ?: getString(R.string.wardrobe_none)
+            row.txtItem.setTextColor(color(item?.grade?.colorRes ?: R.color.dim))
+            w.slotList.addView(row.root)
+        }
+
+        val groups = AppState.inventory.groupingBy { it }.eachCount()
+            .entries.sortedWith(compareByDescending<Map.Entry<GachaItem, Int>> { it.key.grade.ordinal }.thenBy { it.key.name })
+        w.txtOwnedTitle.text = getString(R.string.wardrobe_owned, AppState.inventory.size)
+        w.emptyBox.show(groups.isEmpty())
+        w.itemScroll.show(groups.isNotEmpty())   // 비어 있으면 목록 칸을 숨기고 안내만
+        w.itemList.removeAllViews()
+        for ((item, count) in groups) {
+            val row = ItemWardrobeBinding.inflate(layoutInflater, w.itemList, false)
+            row.diamond.backgroundTintList = ColorStateList.valueOf(color(item.grade.colorRes))
+            row.txtName.text = if (count > 1) getString(R.string.wardrobe_count, item.name, count) else item.name
+            row.txtType.text = getString(R.string.wardrobe_type, item.type, getString(slotName(item.slot)))
+            val on = AppState.equipped[item.slot] == item
+            row.btnEquip.isSelected = on
+            row.btnEquip.setText(if (on) R.string.wardrobe_unequip else R.string.wardrobe_equip)
+            row.btnEquip.setOnClickListener {
+                AppState.toggleEquip(item)
+                renderWardrobe()
+                refreshProfile()
+            }
+            w.itemList.addView(row.root)
+        }
+    }
+
+    private fun slotName(slot: WardrobeSlot) = when (slot) {
+        WardrobeSlot.TITLE -> R.string.slot_title
+        WardrobeSlot.OUTFIT -> R.string.slot_outfit
+        WardrobeSlot.MOTION -> R.string.slot_motion
+        WardrobeSlot.ID_CARD -> R.string.slot_id_card
     }
 
     /** 상단 바와 홈 화면의 내 정보 갱신 */
@@ -164,8 +218,11 @@ class LobbyActivity : AppCompatActivity() {
         h.txtNick.text = AppState.shownNick
         h.imgCharacter.setImageResource(fullImage(AppState.gender))
         h.glow.setBackgroundResource(if (male) R.drawable.glow_mag else R.drawable.glow_cyan)
-        h.btnMale.isSelected = male
-        h.btnFemale.isSelected = !male
+        // 옷장에서 장착한 칭호 · 의상
+        val title = AppState.equipped[WardrobeSlot.TITLE]
+        h.txtTitleBadge.show(title != null)
+        h.txtTitleBadge.text = title?.name
+        h.txtOutfit.text = AppState.equipped[WardrobeSlot.OUTFIT]?.name ?: getString(R.string.wardrobe_default_outfit)
 
         refreshPity()
     }

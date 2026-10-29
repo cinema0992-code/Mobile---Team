@@ -18,6 +18,15 @@ object AppState {
     var chips = 12
     var pity = 46  // 특별 등급 확정까지 남은 횟수
 
+    // ---------- 옷장 (뽑기로 얻은 외형 아이템) ----------
+    val inventory = mutableListOf<GachaItem>()
+    val equipped = mutableMapOf<WardrobeSlot, GachaItem>()
+
+    /** 이미 장착 중이면 해제, 아니면 그 칸에 장착 */
+    fun toggleEquip(item: GachaItem) {
+        if (equipped[item.slot] == item) equipped.remove(item.slot) else equipped[item.slot] = item
+    }
+
     val shownNick get() = nick.ifBlank { "PGH_유령" }
     fun me() = Player(shownNick, gender, Kind.ME)
 
@@ -141,6 +150,7 @@ object AppState {
         }
         coins -= cost
         pity = p
+        inventory += items      // 옷장에 넣는다
         return items
     }
 }

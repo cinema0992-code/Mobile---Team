@@ -10,6 +10,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.widget.doAfterTextChanged
 import com.pgh.ghosttable.R
+import com.pgh.ghosttable.data.AccountStore
 import com.pgh.ghosttable.data.AppState
 import com.pgh.ghosttable.data.Gender
 import com.pgh.ghosttable.data.Rules
@@ -65,8 +66,8 @@ class TitleActivity : AppCompatActivity() {
     private fun setupLoginSheet() {
         val s = binding.loginSheet
         s.btnClose.setOnClickListener { closeLogin() }
-        s.btnGuest.setOnClickListener { showStep(Step.NICK) }
-        s.btnGoogle.setOnClickListener { showStep(Step.NICK) }   // Google 로그인은 Firebase 연동 때 구현
+        s.btnGuest.setOnClickListener { login() }
+        s.btnGoogle.setOnClickListener { login() }   // Google 로그인은 Firebase 연동 때 구현
 
         s.cardMale.setOnClickListener { selectGender(Gender.MALE) }
         s.cardFemale.setOnClickListener { selectGender(Gender.FEMALE) }
@@ -76,9 +77,24 @@ class TitleActivity : AppCompatActivity() {
 
         s.btnEnter.setOnClickListener {
             AppState.nick = s.editNick.text.toString()
+            // 처음 가입: 닉네임과 성별을 저장한다. 성별은 이후 바꿀 수 없다.
+            AccountStore.save(this, AppState.nick, AppState.gender)
             showStep(Step.LOADING)
             handler.postDelayed({ enterLobby() }, 1300)   // 접속 중 연출
         }
+    }
+
+    /** 이 기기에 만든 계정이 있으면 그 계정(성별 고정)으로 바로 입장, 없으면 시민 등록 */
+    private fun login() {
+        val account = AccountStore.load(this)
+        if (account == null) {
+            showStep(Step.NICK)
+            return
+        }
+        AppState.nick = account.nick
+        AppState.gender = account.gender
+        showStep(Step.LOADING)
+        handler.postDelayed({ enterLobby() }, 1300)
     }
 
     private fun openLogin() {
@@ -100,7 +116,10 @@ class TitleActivity : AppCompatActivity() {
         when (step) {
             Step.CHOOSE -> {
                 s.txtTitle.setText(R.string.login_title)
-                s.txtDesc.setText(R.string.login_desc)
+                // 저장된 계정이 있으면 '○○ 계정으로 계속하기'
+                val account = AccountStore.load(this)
+                s.txtDesc.text = if (account != null) getString(R.string.login_saved_desc, account.nick) else getString(R.string.login_desc)
+                s.btnGuest.text = if (account != null) getString(R.string.login_continue, account.nick) else getString(R.string.login_guest)
             }
             Step.NICK -> {
                 s.txtTitle.setText(R.string.login_nick_title)

@@ -30,7 +30,7 @@
     <string name="login_google">Google 계정으로 로그인</string>
     <string name="login_guest_note">게스트 계정은 기기 변경 시 전적이 유지되지 않습니다.</string>
     <string name="login_nick_title">시민 등록</string>
-    <string name="login_nick_desc">네온시티에서 사용할 이름과 외형을 정하세요.</string>
+    <string name="login_nick_desc">네온시티에서 사용할 이름과 외형을 정하세요. 외형(성별)은 한 번 정하면 바꿀 수 없습니다.</string>
     <string name="login_loading_title">접속 중</string>
     <string name="login_loading_desc">잠시만 기다려주세요.</string>
     <string name="login_syncing">SYNCING CITIZEN DATA</string>
@@ -421,6 +421,26 @@
     <string name="info_rep">구역 대표 (투표권 2표)</string>
     <string name="info_reporter">정체 공개: 기자</string>
     <string name="info_job">직업: %1$s</string>
+    <!-- 계정 · 옷장 -->
+    <string name="login_saved_desc">이 기기에 %1$s 님의 계정이 있습니다.</string>
+    <string name="login_continue">%1$s 계정으로 계속하기</string>
+    <string name="wardrobe">옷장</string>
+    <string name="wardrobe_en">WARDROBE</string>
+    <string name="wardrobe_equipped">EQUIPPED · 장착 중</string>
+    <string name="wardrobe_owned">INVENTORY · 보유 아이템 %1$d개</string>
+    <string name="wardrobe_none">비어 있음</string>
+    <string name="wardrobe_empty">아직 외형 아이템이 없습니다.
+뽑기에서 의상 · 칭호 · 모션을 얻을 수 있어요.</string>
+    <string name="wardrobe_go_gacha">뽑기로 가기</string>
+    <string name="wardrobe_equip">장착</string>
+    <string name="wardrobe_unequip">해제</string>
+    <string name="wardrobe_count">%1$s ×%2$d</string>
+    <string name="wardrobe_type">%1$s · %2$s 칸</string>
+    <string name="wardrobe_default_outfit">기본 시민복</string>
+    <string name="slot_title">칭호</string>
+    <string name="slot_outfit">의상</string>
+    <string name="slot_motion">모션</string>
+    <string name="slot_id_card">신분증</string>
     <string name="info_dog_tag">군번줄 공개: %1$s</string>
 
     <!-- 증강 1차 20종: 추가 14종 -->

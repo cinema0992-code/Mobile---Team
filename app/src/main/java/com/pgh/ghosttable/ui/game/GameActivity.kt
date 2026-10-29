@@ -63,6 +63,7 @@ class GameActivity : AppCompatActivity() {
     private var pickSel: Int? = null     // 대표 선출 · 투표에서 고른 대상
     private var useDouble = false        // 이번 투표에 이중 투표권 사용
     private var bribeTarget: Int? = null // 이번 투표에 매수 대상
+    private var useSecret = false        // 이번 투표에 무기명 투표용지 사용
 
     private val g: GameEngine? get() = AppState.game
 
@@ -130,6 +131,7 @@ class GameActivity : AppCompatActivity() {
         pickSel = null
         useDouble = false
         bribeTarget = null
+        useSecret = false
         killMode = true
         binding.groupPickMode.check(R.id.radioKill)
 
@@ -195,6 +197,7 @@ class GameActivity : AppCompatActivity() {
             Phase.VOTE -> {
                 val sel = pickSel ?: return toast(getString(R.string.toast_pick_target))
                 if (useDouble) game.useDoubleVote(me)
+                if (useSecret) game.useSecretBallot(me)
                 bribeTarget?.let { game.useBribe(me, it) }
                 game.vote(me, sel)
             }
@@ -468,25 +471,67 @@ class GameActivity : AppCompatActivity() {
             item.txtDesc.text = a.desc
             val on = when (a.id) {
                 AugmentId.DOUBLE_VOTE -> useDouble
+                AugmentId.SECRET_BALLOT -> useSecret
                 AugmentId.BRIBE -> bribeTarget != null
                 else -> game.activeTonight[me]?.contains(a.id) == true
             }
             item.btnUse.isSelected = on
             item.btnUse.text = when {
                 a.id == AugmentId.BRIBE && bribeTarget != null -> getString(R.string.augment_bribe_target, game.seats[bribeTarget!!].nick)
+                a.id == AugmentId.TRACE_WIPE && on -> getString(R.string.augment_bribe_target, game.seats[game.augmentTargets[me] ?: me].nick)
                 on -> getString(R.string.augment_using)
                 else -> getString(R.string.augment_use)
             }
             if (!locked) item.btnUse.setOnClickListener {
-                when (a.id) {
-                    AugmentId.DOUBLE_VOTE -> useDouble = !useDouble
-                    AugmentId.BRIBE -> if (bribeTarget != null) bribeTarget = null else { chooseBribeTarget(game); return@setOnClickListener }
+                when {
+                    a.id == AugmentId.DOUBLE_VOTE -> useDouble = !useDouble
+                    a.id == AugmentId.SECRET_BALLOT -> useSecret = !useSecret
+                    a.id == AugmentId.BRIBE && bribeTarget != null -> bribeTarget = null
+                    a.id == AugmentId.BRIBE -> return@setOnClickListener chooseBribeTarget(game)
+                    a.id == AugmentId.TRACE_WIPE && !on -> return@setOnClickListener chooseWipeHouse(game)
+                    a.id == AugmentId.OFFERING -> return@setOnClickListener chooseOffering(game)
                     else -> game.toggleNightAugment(me, a.id)
                 }
                 renderPick(game)
             }
             row.addView(item.root)
         }
+    }
+
+    /** [Ch10 목록 다이얼로그] 흔적 청소: 기록을 지울 집 고르기 */
+    private fun chooseWipeHouse(game: GameEngine) {
+        val targets = game.aliveList()
+        AlertDialog.Builder(this)
+            .setTitle(R.string.augment_wipe_title)
+            .setItems(targets.map { game.seats[it].nick }.toTypedArray()) { _, which ->
+                game.useTraceWipe(game.meIndex, targets[which])
+                renderPick(game)
+            }
+            .setNegativeButton(R.string.dialog_close, null)
+            .show()
+    }
+
+    /** [Ch10 목록 다이얼로그 두 번] 헌금: 넘길 증강 → 받을 팀원 */
+    private fun chooseOffering(game: GameEngine) {
+        val me = game.meIndex
+        val gifts = game.giftable(me)
+        val mates = game.giftTargets(me)
+        if (gifts.isEmpty() || mates.isEmpty()) return toast(getString(R.string.augment_offering_none))
+        AlertDialog.Builder(this)
+            .setTitle(R.string.augment_offering_pick)
+            .setItems(gifts.map { AugmentRepo.get(it).name }.toTypedArray()) { _, gi ->
+                AlertDialog.Builder(this)
+                    .setTitle(R.string.augment_offering_to)
+                    .setItems(mates.map { game.seats[it].nick }.toTypedArray()) { _, mi ->
+                        game.giveAugment(me, mates[mi], gifts[gi])
+                        toast(getString(R.string.augment_offering_done, game.seats[mates[mi]].nick, AugmentRepo.get(gifts[gi]).name))
+                        renderPick(game)
+                    }
+                    .setNegativeButton(R.string.dialog_close, null)
+                    .show()
+            }
+            .setNegativeButton(R.string.dialog_close, null)
+            .show()
     }
 
     /** [Ch10 목록 다이얼로그] 매수 대상 고르기 — setItems() */
@@ -663,6 +708,12 @@ class GameActivity : AppCompatActivity() {
         if (e.bribeUsed) parts += getString(R.string.result_bribe)
         if (e.out == game.meIndex) parts += getString(R.string.result_me_out)
         r.txtTally.text = parts.joinToString(" · ")
+        // 투표 기록 공개 (무기명 투표용지를 쓴 표는 이름 없이)
+        val lines = e.ballots.map { (v, t) ->
+            getString(R.string.ballot_line, game.seats[v].nick, if (t == null) getString(R.string.game_abstain) else game.seats[t].nick)
+        }.toMutableList()
+        if (e.secretCount > 0) lines += getString(R.string.ballot_secret, e.secretCount)
+        r.txtBallots.text = lines.joinToString("\n")
         r.btnNext.setText(if (game.winner != null) R.string.result_see_end else R.string.result_to_night)
     }
 
@@ -700,6 +751,7 @@ class GameActivity : AppCompatActivity() {
         game.ejectedRobot[i]?.let { lines += getString(if (it) R.string.info_ejected_robot else R.string.info_ejected_human) }
         if (game.rep == i) lines += getString(R.string.info_rep)
         if (i in game.revealedReporter) lines += getString(R.string.info_reporter)
+        if (i in game.revealedJob) lines += getString(R.string.info_dog_tag, s.jobName)
         if (i == game.meIndex || (game.me.isMafia && s.isMafia)) lines += getString(R.string.info_job, s.jobName)
         AlertDialog.Builder(this)
             .setTitle(if (i == game.meIndex) getString(R.string.game_me_suffix, s.nick) else s.nick)

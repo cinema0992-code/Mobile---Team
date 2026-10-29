@@ -148,4 +148,51 @@ class NightResolverTest {
         assertEquals(a.killed, b.killed)
         assertEquals(a.executor, b.executor)
     }
+
+    // ---------------- 증강 (1차 20종 중 판정에 들어가는 것) ----------------
+
+    @Test
+    fun `재머 지뢰 - 내 집에 온 마피아를 무력화하면 킬이 무효`() {
+        // 해커(4)만 의사(1) 킬 투표, 의사는 재머 지뢰 사용
+        val r = resolve(kills = mapOf(4 to 1), active = mapOf(1 to setOf(AugmentId.JAMMER_MINE)))
+        assertEquals(4, r.mineVictims[1])
+        assertTrue(4 in r.jammed)
+        assertNull(r.killed)
+    }
+
+    @Test
+    fun `위장 커튼 - 내 집 방문 기록이 지워져 드론에도 안 찍힌다`() {
+        val r = resolve(
+            actions = mapOf(0 to NightAction(ActionType.INVESTIGATE, 1), 3 to NightAction(ActionType.WATCH, 1)),
+            active = mapOf(1 to setOf(AugmentId.CURTAIN))
+        )
+        assertNull(r.homeVisitCount[1])
+        assertTrue(r.drone.getValue(3).second.isEmpty())
+    }
+
+    @Test
+    fun `흔적 청소 - 고스트가 지정한 집의 기록 삭제`() {
+        val r = NightResolver.resolve(
+            NightResolver.Input(
+                seats, mapOf(3 to NightAction(ActionType.WATCH, 0)), mapOf(4 to 0, 5 to 0),
+                mapOf(5 to setOf(AugmentId.TRACE_WIPE)), emptyMap(), emptySet(), augmentTargets = mapOf(5 to 0)
+            ),
+            Random(1)
+        )
+        assertEquals(0, r.killed)                    // 킬은 그대로
+        assertNull(r.homeVisitCount[0])              // 하지만 흔적은 없다
+        assertTrue(r.drone.getValue(3).second.isEmpty())
+    }
+
+    @Test
+    fun `소형 드론 - 드론 오퍼레이터는 내 집 방문자를 본다`() {
+        val r = NightResolver.resolve(
+            NightResolver.Input(
+                seats, mapOf(0 to NightAction(ActionType.INVESTIGATE, 3)), emptyMap(),
+                emptyMap(), mapOf(3 to setOf(AugmentId.MINI_DRONE)), emptySet()
+            ),
+            Random(1)
+        )
+        assertEquals(listOf(0), r.homeWatch[3])
+    }
 }

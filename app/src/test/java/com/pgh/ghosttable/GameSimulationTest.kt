@@ -25,15 +25,29 @@ class GameSimulationTest {
 
     @Before
     fun setUp() {
-        // augments.json 과 같은 6종 (테스트 환경에서는 JSON 파서 대신 직접 넣음)
+        // augments.json 과 같은 20종 (테스트 환경에서는 JSON 파서 대신 직접 넣음)
         AugmentRepo.use(
             listOf(
-                Augment("energy_drink", "에너지 드링크", Grade.COMMON, Augment.Uses.ONCE, Augment.Timing.NIGHT, 6, false, ""),
-                Augment("silencer_shoes", "소음기 신발", Grade.COMMON, Augment.Uses.ONCE, Augment.Timing.NIGHT, 5, false, ""),
-                Augment("door_cctv", "현관 CCTV", Grade.COMMON, Augment.Uses.PERSIST, Augment.Timing.PASSIVE, 5, false, ""),
-                Augment("firewall", "방화벽", Grade.RARE, Augment.Uses.ONCE, Augment.Timing.NIGHT, 3, false, ""),
-                Augment("double_vote", "이중 투표권", Grade.RARE, Augment.Uses.ONCE, Augment.Timing.VOTE, 0, false, ""),
-                Augment("bribe", "매수", Grade.SPECIAL, Augment.Uses.ONCE, Augment.Timing.VOTE, 0, true, ""),
+                Augment("energy_drink", "에너지 드링크", Grade.COMMON, Augment.Uses.ONCE, Augment.Timing.NIGHT, 6, false, "", null),
+                Augment("silencer_shoes", "소음기 신발", Grade.COMMON, Augment.Uses.ONCE, Augment.Timing.NIGHT, 5, false, "", null),
+                Augment("door_cctv", "현관 CCTV", Grade.COMMON, Augment.Uses.PERSIST, Augment.Timing.PASSIVE, 5, false, "", null),
+                Augment("home_alarm", "방범 알람", Grade.COMMON, Augment.Uses.ONCE, Augment.Timing.NIGHT, 5, false, "", null),
+                Augment("privacy_curtain", "위장 커튼", Grade.COMMON, Augment.Uses.ONCE, Augment.Timing.NIGHT, 5, false, "", null),
+                Augment("secret_ballot", "무기명 투표용지", Grade.COMMON, Augment.Uses.ONCE, Augment.Timing.VOTE, 0, false, "", null),
+                Augment("lucky_chip", "행운의 칩", Grade.COMMON, Augment.Uses.PERSIST, Augment.Timing.PASSIVE, 0, false, "", null),
+                Augment("jammer_mine", "재머 지뢰", Grade.RARE, Augment.Uses.ONCE, Augment.Timing.NIGHT, 1, false, "", null),
+                Augment("firewall", "방화벽", Grade.RARE, Augment.Uses.ONCE, Augment.Timing.NIGHT, 3, false, "", null),
+                Augment("double_vote", "이중 투표권", Grade.RARE, Augment.Uses.ONCE, Augment.Timing.VOTE, 0, false, "", null),
+                Augment("bribe", "매수", Grade.SPECIAL, Augment.Uses.ONCE, Augment.Timing.VOTE, 0, true, "", null),
+                Augment("police_backup", "지원 요청", Grade.COMMON, Augment.Uses.ONCE, Augment.Timing.NIGHT, 5, false, "", "경찰"),
+                Augment("doctor_bag", "왕진 가방", Grade.COMMON, Augment.Uses.PERSIST, Augment.Timing.PASSIVE, 3, false, "", "의사"),
+                Augment("dog_tag", "군번줄", Grade.COMMON, Augment.Uses.PERSIST, Augment.Timing.PASSIVE, 6, false, "", "퇴역 군인"),
+                Augment("thesis", "논문 열람", Grade.COMMON, Augment.Uses.ONCE, Augment.Timing.PASSIVE, 0, false, "", "박사"),
+                Augment("deadline_ext", "마감 연장", Grade.COMMON, Augment.Uses.ONCE, Augment.Timing.PASSIVE, 6, false, "", "기자"),
+                Augment("mini_drone", "소형 드론", Grade.COMMON, Augment.Uses.PERSIST, Augment.Timing.PASSIVE, 5, false, "", "드론 오퍼레이터"),
+                Augment("proxy_chain", "프록시 체인", Grade.COMMON, Augment.Uses.ONCE, Augment.Timing.NIGHT, 1, false, "", "해커"),
+                Augment("offering", "헌금", Grade.COMMON, Augment.Uses.ONCE, Augment.Timing.NIGHT, 0, false, "", "광신도"),
+                Augment("trace_wipe", "흔적 청소", Grade.COMMON, Augment.Uses.ONCE, Augment.Timing.NIGHT, 4, false, "", "고스트"),
             )
         )
     }
@@ -76,5 +90,36 @@ class GameSimulationTest {
         }
         println("300판 결과 — 시민 승 $citizenWins · 마피아 승 $mafiaWins")
         assertTrue(citizenWins > 0 && mafiaWins > 0)   // 한쪽만 이기는 버그가 없는지
+    }
+
+    @Test
+    fun `8인 · 10인판도 끝까지 진행된다 - 광신도 · 헌금 포함`() {
+        for (n in listOf(8, 10)) repeat(100) { round ->
+            val (seats, me) = Rules.assign(players(n), null)
+            assertEquals(1, seats.count { it.isZealot })
+            val g = GameEngine(seats, me, seed = round.toLong() + n * 1000)
+            g.start()
+            var steps = 0
+            while (g.phase != Phase.END && steps < 300) {
+                g.endPhase()
+                steps++
+            }
+            assertEquals("${n}인 ${round}번째 판이 끝나지 않음", Phase.END, g.phase)
+        }
+    }
+
+    @Test
+    fun `증강 3택1은 3장(논문 열람이면 4장)이고 같은 카드가 겹치지 않는다`() {
+        repeat(100) { round ->
+            val (seats, me) = Rules.assign(players(6), null)
+            val g = GameEngine(seats, me, seed = round.toLong())
+            g.start()
+            while (g.phase != Phase.MORNING && g.phase != Phase.END) g.endPhase()
+            if (g.phase == Phase.END) return@repeat
+            g.offers.values.forEach { offer ->
+                assertEquals(3, offer.size)
+                assertEquals(offer.size, offer.toSet().size)
+            }
+        }
     }
 }

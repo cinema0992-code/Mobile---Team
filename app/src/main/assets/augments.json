@@ -1,62 +1,23 @@
 [
-  {
-    "id": "energy_drink",
-    "name": "에너지 드링크",
-    "grade": "COMMON",
-    "uses": "ONCE",
-    "timing": "NIGHT",
-    "stage": 6,
-    "announce": false,
-    "desc": "다음날 낮 발언 글자 수 제한 +50%"
-  },
-  {
-    "id": "silencer_shoes",
-    "name": "소음기 신발",
-    "grade": "COMMON",
-    "uses": "ONCE",
-    "timing": "NIGHT",
-    "stage": 5,
-    "announce": false,
-    "desc": "그 밤 내가 남기는 방문 흔적이 남지 않음"
-  },
-  {
-    "id": "door_cctv",
-    "name": "현관 CCTV",
-    "grade": "COMMON",
-    "uses": "PERSIST",
-    "timing": "PASSIVE",
-    "stage": 5,
-    "announce": false,
-    "desc": "내 집 방문자의 수를 안다 (신원은 모름)"
-  },
-  {
-    "id": "firewall",
-    "name": "방화벽",
-    "grade": "RARE",
-    "uses": "ONCE",
-    "timing": "NIGHT",
-    "stage": 3,
-    "announce": false,
-    "desc": "그 밤 공격 1회 무효"
-  },
-  {
-    "id": "double_vote",
-    "name": "이중 투표권",
-    "grade": "RARE",
-    "uses": "ONCE",
-    "timing": "VOTE",
-    "stage": 0,
-    "announce": false,
-    "desc": "낮 투표에서 2표 (대표와 중첩 가능)"
-  },
-  {
-    "id": "bribe",
-    "name": "매수",
-    "grade": "SPECIAL",
-    "uses": "ONCE",
-    "timing": "VOTE",
-    "stage": 0,
-    "announce": true,
-    "desc": "개표 시 원하는 대상에게 익명 +1표 (사용 시 전체 공지)"
-  }
+  { "id": "energy_drink",    "name": "에너지 드링크",   "grade": "COMMON",  "job": null, "uses": "ONCE",    "timing": "NIGHT",   "stage": 6, "announce": false, "desc": "다음날 낮 발언 글자 수 제한 +50%" },
+  { "id": "silencer_shoes",  "name": "소음기 신발",     "grade": "COMMON",  "job": null, "uses": "ONCE",    "timing": "NIGHT",   "stage": 5, "announce": false, "desc": "그 밤 내가 남기는 방문 흔적이 남지 않음" },
+  { "id": "door_cctv",       "name": "현관 CCTV",       "grade": "COMMON",  "job": null, "uses": "PERSIST", "timing": "PASSIVE", "stage": 5, "announce": false, "desc": "내 집 방문자의 수를 안다 (신원은 모름)" },
+  { "id": "home_alarm",      "name": "방범 알람",       "grade": "COMMON",  "job": null, "uses": "ONCE",    "timing": "NIGHT",   "stage": 5, "announce": false, "desc": "방문자가 오면 아침 공지 전에 바로 알림 (방문자 수 포함)" },
+  { "id": "privacy_curtain", "name": "위장 커튼",       "grade": "COMMON",  "job": null, "uses": "ONCE",    "timing": "NIGHT",   "stage": 5, "announce": false, "desc": "그 밤 내 집에 남는 방문 기록 삭제" },
+  { "id": "secret_ballot",   "name": "무기명 투표용지", "grade": "COMMON",  "job": null, "uses": "ONCE",    "timing": "VOTE",    "stage": 0, "announce": false, "desc": "투표 기록에 내 이름이 남지 않음 (개표 때만 합산)" },
+  { "id": "lucky_chip",      "name": "행운의 칩",       "grade": "COMMON",  "job": null, "uses": "PERSIST", "timing": "PASSIVE", "stage": 0, "announce": false, "desc": "증강 3택1에서 희귀 등급 확률 소폭 상승 (30% → 40%)" },
+  { "id": "jammer_mine",     "name": "재머 지뢰",       "grade": "RARE",    "job": null, "uses": "ONCE",    "timing": "NIGHT",   "stage": 1, "announce": false, "desc": "밤에 내 집에 접근한 첫 1인 무력화" },
+  { "id": "firewall",        "name": "방화벽",          "grade": "RARE",    "job": null, "uses": "ONCE",    "timing": "NIGHT",   "stage": 3, "announce": false, "desc": "그 밤 공격 1회 무효" },
+  { "id": "double_vote",     "name": "이중 투표권",     "grade": "RARE",    "job": null, "uses": "ONCE",    "timing": "VOTE",    "stage": 0, "announce": false, "desc": "낮 투표에서 2표 (대표와 중첩 가능)" },
+  { "id": "bribe",           "name": "매수",            "grade": "SPECIAL", "job": null, "uses": "ONCE",    "timing": "VOTE",    "stage": 0, "announce": true,  "desc": "개표 시 원하는 대상에게 익명 +1표 (사용 시 전체 공지)" },
+
+  { "id": "police_backup",   "name": "지원 요청",       "grade": "COMMON",  "job": "경찰",            "uses": "ONCE",    "timing": "NIGHT",   "stage": 5, "announce": false, "desc": "조사 대상이 그 밤 공격당하면 알림" },
+  { "id": "doctor_bag",      "name": "왕진 가방",       "grade": "COMMON",  "job": "의사",            "uses": "PERSIST", "timing": "PASSIVE", "stage": 3, "announce": false, "desc": "보호로 공격을 막으면 알림" },
+  { "id": "dog_tag",         "name": "군번줄",          "grade": "COMMON",  "job": "퇴역 군인",       "uses": "PERSIST", "timing": "PASSIVE", "stage": 6, "announce": false, "desc": "사망 시 내 직업 즉시 공개 (시민 증명)" },
+  { "id": "thesis",          "name": "논문 열람",       "grade": "COMMON",  "job": "박사",            "uses": "ONCE",    "timing": "PASSIVE", "stage": 0, "announce": false, "desc": "다음 아침 증강을 4장 중에서 고름" },
+  { "id": "deadline_ext",    "name": "마감 연장",       "grade": "COMMON",  "job": "기자",            "uses": "ONCE",    "timing": "PASSIVE", "stage": 6, "announce": false, "desc": "홀수 밤에도 취재 1회 가능" },
+  { "id": "mini_drone",      "name": "소형 드론",       "grade": "COMMON",  "job": "드론 오퍼레이터", "uses": "PERSIST", "timing": "PASSIVE", "stage": 5, "announce": false, "desc": "내 집 자동 감시 — 방문자 신원 확인" },
+  { "id": "proxy_chain",     "name": "프록시 체인",     "grade": "COMMON",  "job": "해커",            "uses": "ONCE",    "timing": "NIGHT",   "stage": 1, "announce": false, "desc": "그 밤 내 재밍이 대상에게 통지되지 않음" },
+  { "id": "offering",        "name": "헌금",            "grade": "COMMON",  "job": "광신도",          "uses": "ONCE",    "timing": "NIGHT",   "stage": 0, "announce": false, "desc": "내 증강 1개를 마피아 팀원에게 이전" },
+  { "id": "trace_wipe",      "name": "흔적 청소",       "grade": "COMMON",  "job": "고스트",          "uses": "ONCE",    "timing": "NIGHT",   "stage": 4, "announce": false, "desc": "지정한 집의 그 밤 방문 기록 전부 삭제" }
 ]

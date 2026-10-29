@@ -59,6 +59,16 @@
         android:gravity="center"
         android:textSize="13sp" />
 
+    <!-- 투표 기록 (누가 누구에게 투표했는지) -->
+    <TextView
+        android:id="@+id/txtBallots"
+        style="@style/Text.Caption"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:gravity="center"
+        android:lineSpacingMultiplier="1.3" />
+
     <TextView
         android:id="@+id/btnNext"
         style="@style/Button.Gt"

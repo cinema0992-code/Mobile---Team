@@ -36,6 +36,7 @@ class GameEngine(initialSeats: List<Seat>, val meIndex: Int, seed: Long = System
     val chatBoost = mutableSetOf<Int>()       // 오늘 낮 발언 +50%
     private val nextDayBoost = mutableSetOf<Int>()
     val revealedReporter = mutableSetOf<Int>()
+    val revealedJob = mutableSetOf<Int>()     // 군번줄로 직업이 공개된 사람
     val ejectedRobot = mutableMapOf<Int, Boolean>()   // 방출된 사람의 판독 결과
 
     // 단계마다 새로 채우는 값
@@ -43,12 +44,14 @@ class GameEngine(initialSeats: List<Seat>, val meIndex: Int, seed: Long = System
     val nightActions = mutableMapOf<Int, NightAction>()
     val killVotes = mutableMapOf<Int, Int>()
     val activeTonight = mutableMapOf<Int, MutableSet<String>>()
+    val augmentTargets = mutableMapOf<Int, Int>()   // 흔적 청소 대상 집
     val nightDone = mutableSetOf<Int>()
     val offers = mutableMapOf<Int, List<String>>()
     val picked = mutableMapOf<Int, String>()
     val votes = mutableMapOf<Int, Int?>()     // 값이 null 이면 기권
     val doubleVoters = mutableSetOf<Int>()
     val bribes = mutableMapOf<Int, Int>()
+    val secretVoters = mutableSetOf<Int>()     // 무기명 투표용지 사용
 
     // 공지 · 채팅
     val publicMsgs = mutableListOf<Msg>()
@@ -75,7 +78,7 @@ class GameEngine(initialSeats: List<Seat>, val meIndex: Int, seed: Long = System
         return when (s.job) {
             "경찰" -> ActionType.INVESTIGATE
             "의사" -> ActionType.PROTECT
-            "기자" -> if (isEvenNight()) ActionType.REPORT else null
+            "기자" -> if (isEvenNight() || AugmentId.DEADLINE in ownedOf(i)) ActionType.REPORT else null
             "드론 오퍼레이터" -> ActionType.WATCH
             "해커" -> ActionType.JAM
             "고스트" -> ActionType.FORGE
@@ -128,7 +131,7 @@ class GameEngine(initialSeats: List<Seat>, val meIndex: Int, seed: Long = System
         when (p) {
             Phase.REP_VOTE -> repVotes.clear()
             Phase.NIGHT -> {
-                nightActions.clear(); killVotes.clear(); activeTonight.clear(); nightDone.clear()
+                nightActions.clear(); killVotes.clear(); activeTonight.clear(); augmentTargets.clear(); nightDone.clear()
                 chatBoost.clear()
                 mafiaMsgs += Msg(-1, notice = Notice.PhaseStart(Phase.NIGHT, day))
             }
@@ -138,7 +141,7 @@ class GameEngine(initialSeats: List<Seat>, val meIndex: Int, seed: Long = System
                 aliveList().forEach { offers[it] = rollOffers(it) }
             }
             Phase.DAY -> bots.prepareDayClaims()
-            Phase.VOTE -> { votes.clear(); doubleVoters.clear(); bribes.clear() }
+            Phase.VOTE -> { votes.clear(); doubleVoters.clear(); bribes.clear(); secretVoters.clear() }
             else -> {}
         }
         publicMsgs += Msg(-1, notice = Notice.PhaseStart(p, day))
@@ -206,9 +209,33 @@ class GameEngine(initialSeats: List<Seat>, val meIndex: Int, seed: Long = System
 
     /** 밤에 쓰는 1회성 증강 켜기/끄기 */
     fun toggleNightAugment(i: Int, id: String) {
-        if (phase != Phase.NIGHT || id !in ownedOf(i)) return
+        if (phase != Phase.NIGHT || id !in ownedOf(i) || AugmentRepo.get(id).timing != Augment.Timing.NIGHT) return
         val set = activeTonight.getOrPut(i) { mutableSetOf() }
         if (!set.remove(id)) set += id
+        if (id !in set) augmentTargets.remove(i)
+    }
+
+    /** 흔적 청소: 기록을 지울 집을 정하고 켠다 */
+    fun useTraceWipe(i: Int, house: Int) {
+        if (phase != Phase.NIGHT || AugmentId.TRACE_WIPE !in ownedOf(i) || !alive(house)) return
+        activeTonight.getOrPut(i) { mutableSetOf() } += AugmentId.TRACE_WIPE
+        augmentTargets[i] = house
+    }
+
+    /** 헌금으로 넘길 수 있는 내 증강 (헌금 자신은 제외) */
+    fun giftable(i: Int): List<String> = ownedOf(i).filter { it != AugmentId.OFFERING }.distinct()
+
+    /** 헌금을 받을 수 있는 팀원 */
+    fun giftTargets(i: Int): List<Int> = aliveList().filter { it != i && seats[it].isMafia }
+
+    /** 헌금: 내 증강 1개를 마피아 팀원에게 바로 넘긴다 (헌금은 소모) */
+    fun giveAugment(from: Int, to: Int, id: String) {
+        if (phase != Phase.NIGHT || AugmentId.OFFERING !in ownedOf(from) || id !in giftable(from) || to !in giftTargets(from)) return
+        owned[from]?.remove(AugmentId.OFFERING)
+        owned[from]?.remove(id)
+        owned.getOrPut(to) { mutableListOf() } += id
+        history.getOrPut(from) { mutableListOf() } += Notice.GiftSent(to, id)
+        note(to, Notice.GiftReceived(from, id))
     }
 
     fun submitNight(i: Int) {
@@ -228,11 +255,18 @@ class GameEngine(initialSeats: List<Seat>, val meIndex: Int, seed: Long = System
         activeTonight.forEach { (i, ids) -> ids.forEach { owned[i]?.remove(it) } }
         val passive = owned.mapValues { (_, ids) -> ids.filter { AugmentRepo.get(it).uses == Augment.Uses.PERSIST }.toSet() }
 
+        val active = activeTonight.mapValues { it.value.toSet() }
+        fun usedTonight(i: Int, id: String) = active[i]?.contains(id) == true
         val r = NightResolver.resolve(
             NightResolver.Input(seats, nightActions.toMap(), killVotes.toMap(),
-                activeTonight.mapValues { it.value.toSet() }, passive, veteranShield.toSet()),
+                active, passive, veteranShield.toSet(), augmentTargets.toMap()),
             random
         )
+
+        // 마감 연장: 홀수 밤에 취재했으면 소모
+        if (!isEvenNight()) nightActions.forEach { (actor, a) ->
+            if (a.type == ActionType.REPORT) owned[actor]?.remove(AugmentId.DEADLINE)
+        }
 
         nightActions.forEach { (actor, a) -> if (a.type == ActionType.JAM) lastJam[actor] = a.target }
         activeTonight.forEach { (i, ids) -> if (AugmentId.ENERGY_DRINK in ids) nextDayBoost += i }
@@ -244,6 +278,7 @@ class GameEngine(initialSeats: List<Seat>, val meIndex: Int, seed: Long = System
             seats[killed] = seats[killed].copy(alive = false)
             if (rep == killed) rep = null       // 대표가 죽으면 재선출 없이 공석
             morningPublic += Notice.Death(killed)
+            dogTag(killed)?.let { morningPublic += it }
         } else {
             morningPublic += Notice.NoDeath
         }
@@ -255,12 +290,29 @@ class GameEngine(initialSeats: List<Seat>, val meIndex: Int, seed: Long = System
         }
 
         // 개인 알림
-        r.jammed.forEach { if (alive(it)) note(it, Notice.Jammed) }
+        // 재밍 통지: 프록시 체인을 쓴 해커의 재밍은 통지하지 않는다 (재머 지뢰는 항상 통지)
+        val notifiedJam = nightActions.filter { (actor, a) -> a.type == ActionType.JAM && !usedTonight(actor, AugmentId.PROXY_CHAIN) }
+            .map { it.value.target }.toSet() + r.mineVictims.values
+        r.jammed.forEach { if (alive(it) && it in notifiedJam) note(it, Notice.Jammed) }
+        r.mineVictims.keys.forEach { if (alive(it)) note(it, Notice.MineTriggered) }
         r.homeVisitCount.forEach { (home, n) ->
-            if (alive(home)) note(home, Notice.Visited(if (AugmentId.CCTV in passive[home].orEmpty()) n else null))
+            if (!alive(home)) return@forEach
+            if (usedTonight(home, AugmentId.ALARM)) note(home, Notice.Alarm(n))
+            note(home, Notice.Visited(if (AugmentId.CCTV in passive[home].orEmpty()) n else null))
         }
         r.police.forEach { (p, res) -> note(p, Notice.Police(res.first, res.second)) }
         r.drone.forEach { (d, res) -> note(d, Notice.Drone(res.first, res.second)) }
+        r.homeWatch.forEach { (h, visitors) -> if (alive(h)) note(h, Notice.HomeWatch(visitors)) }
+        r.attackTarget?.let { t ->
+            // 지원 요청: 조사 대상이 공격당하면 경찰에게 알림
+            nightActions.forEach { (p, a) ->
+                if (a.type == ActionType.INVESTIGATE && a.target == t && usedTonight(p, AugmentId.POLICE_BACKUP) && alive(p)) note(p, Notice.Backup(t))
+            }
+            // 왕진 가방: 보호로 공격을 막은 의사에게 알림
+            if (r.savedBy == SaveReason.PROTECT) nightActions.forEach { (d, a) ->
+                if (a.type == ActionType.PROTECT && a.target == t && d !in r.jammed && AugmentId.DOCTOR_BAG in ownedOf(d)) note(d, Notice.DoctorSaved(t))
+            }
+        }
         if (r.attackTarget != null && r.savedBy != null) {
             if (r.savedBy != SaveReason.PROTECT) note(r.attackTarget, Notice.Survived(r.savedBy))
             mafiaTeam().forEach { if (alive(it)) note(it, Notice.KillFailed(r.attackTarget)) }
@@ -271,24 +323,44 @@ class GameEngine(initialSeats: List<Seat>, val meIndex: Int, seed: Long = System
         checkWinner()
     }
 
+    /** 군번줄: 죽으면 직업을 공개한다 (시민 증명) */
+    private fun dogTag(i: Int): Notice? {
+        if (AugmentId.DOG_TAG !in ownedOf(i)) return null
+        revealedJob += i
+        return Notice.DogTag(i)
+    }
+
     // ================= 아침: 증강 3택1 =================
 
     /**
-     * 3장을 제시한다. 장마다 등급을 따로 뽑는다 (일반 65 · 희귀 30 · 특별 5, 박사는 40 · 48 · 12).
+     * 기획서 1-4: 기본 [범용 × 3], 30% 확률로 세 번째 슬롯이 자기 직업 전용 증강으로 교체.
+     * 장마다 등급을 따로 뽑는다 — 일반 65 · 희귀 30 · 특별 5 / 박사 40 · 48 · 12 / 행운의 칩 55 · 40 · 5.
      * 그 등급 카드가 모자라면 다른 등급에서 채운다. 지속형(◇)은 이미 가졌으면 제외.
-     * (기획서의 '30% 직업 전용 슬롯'은 직업 전용 증강을 2차 구현할 때 추가)
+     * 논문 열람(박사)이 있으면 4장 중에서 고르고, 논문 열람은 소모된다.
      */
     private fun rollOffers(i: Int): List<String> {
-        val doctor = seats[i].job == "박사" && !seats[i].isMafia
-        val pool = AugmentRepo.all.filter { it.uses == Augment.Uses.ONCE || it.id !in ownedOf(i) }.toMutableList()
+        val scientist = seats[i].job == "박사" && !seats[i].isMafia
+        val lucky = AugmentId.LUCKY_CHIP in ownedOf(i)
+        val count = if (AugmentId.THESIS in ownedOf(i)) {
+            owned[i]?.remove(AugmentId.THESIS)
+            4
+        } else 3
+        fun available(a: Augment) = a.uses == Augment.Uses.ONCE || a.id !in ownedOf(i)
+        val pool = AugmentRepo.all.filter { it.job == null && available(it) }.toMutableList()
+        val jobPool = AugmentRepo.all.filter { it.job == seats[i].job && available(it) }
         val result = mutableListOf<String>()
-        repeat(3) {
-            if (pool.isEmpty()) return@repeat
+        for (slot in 0 until count) {
+            // 마지막 슬롯은 30% 확률로 직업 전용
+            if (slot == count - 1 && jobPool.isNotEmpty() && random.nextDouble() < 0.30) {
+                result += jobPool[random.nextInt(jobPool.size)].id
+                continue
+            }
+            if (pool.isEmpty()) break
             val x = random.nextDouble()
-            val grade = if (doctor) {
-                if (x < 0.12) Grade.SPECIAL else if (x < 0.60) Grade.RARE else Grade.COMMON
-            } else {
-                if (x < 0.05) Grade.SPECIAL else if (x < 0.35) Grade.RARE else Grade.COMMON
+            val grade = when {
+                scientist -> if (x < 0.12) Grade.SPECIAL else if (x < 0.60) Grade.RARE else Grade.COMMON
+                lucky -> if (x < 0.05) Grade.SPECIAL else if (x < 0.45) Grade.RARE else Grade.COMMON
+                else -> if (x < 0.05) Grade.SPECIAL else if (x < 0.35) Grade.RARE else Grade.COMMON
             }
             val candidates = pool.filter { it.grade == grade }.ifEmpty { pool }
             val chosen = candidates[random.nextInt(candidates.size)]
@@ -348,6 +420,13 @@ class GameEngine(initialSeats: List<Seat>, val meIndex: Int, seed: Long = System
         }
     }
 
+    fun useSecretBallot(i: Int) {
+        if (phase == Phase.VOTE && AugmentId.SECRET_BALLOT in ownedOf(i) && i !in secretVoters) {
+            owned[i]?.remove(AugmentId.SECRET_BALLOT)
+            secretVoters += i
+        }
+    }
+
     fun useBribe(i: Int, target: Int) {
         if (phase == Phase.VOTE && AugmentId.BRIBE in ownedOf(i) && alive(target) && i !in bribes) {
             owned[i]?.remove(AugmentId.BRIBE)
@@ -376,10 +455,14 @@ class GameEngine(initialSeats: List<Seat>, val meIndex: Int, seed: Long = System
             if (rep == out) rep = null
             ejectedRobot[out] = robot
             publicMsgs += Msg(-1, notice = Notice.Ejected(out, robot))
+            dogTag(out)?.let { publicMsgs += Msg(-1, notice = it) }
         } else {
             publicMsgs += Msg(-1, notice = Notice.NoEjection)
         }
-        lastEject = EjectResult(out, tally, abstain, robot, bribeUsed)
+        // 투표 기록 공개 — 무기명 투표용지를 쓴 사람은 이름 없이 표 수만
+        val ballots = votes.filter { (v, _) -> alive(v) || v == out }.filter { (v, _) -> v !in secretVoters }.toList()
+        val secretCount = votes.count { (v, t) -> v in secretVoters && t != null }
+        lastEject = EjectResult(out, tally, abstain, robot, bribeUsed, ballots, secretCount)
         bots.learnFromEject(out, robot)
         checkWinner()
     }

@@ -55,6 +55,7 @@ sealed class Notice {
     data class Ejected(val who: Int, val robot: Boolean) : Notice()
     object NoEjection : Notice()
     data class Win(val team: Team) : Notice()
+    data class DogTag(val who: Int) : Notice()                     // 군번줄: 사망한 퇴역 군인의 직업 공개
 
     // ----- 개인 알림 (본인만) -----
     data class Visited(val count: Int?) : Notice()                 // count = CCTV 보유 시 방문자 수
@@ -65,6 +66,13 @@ sealed class Notice {
     data class KillFailed(val target: Int) : Notice()              // 마피아 팀에게
     object ReportNotAllowed : Notice()
     data class AugmentGained(val id: String) : Notice()
+    data class Alarm(val count: Int) : Notice()                     // 방범 알람
+    object MineTriggered : Notice()                                 // 재머 지뢰 작동
+    data class Backup(val target: Int) : Notice()                   // 지원 요청: 조사 대상이 공격당함
+    data class DoctorSaved(val target: Int) : Notice()              // 왕진 가방: 보호로 공격을 막음
+    data class HomeWatch(val visitors: List<Int>) : Notice()        // 소형 드론: 내 집 방문자
+    data class GiftReceived(val from: Int, val id: String) : Notice()  // 헌금 받음
+    data class GiftSent(val to: Int, val id: String) : Notice()        // 헌금 보냄
 }
 
 /** 채팅 한 줄. who = 좌석 번호, 시스템 공지는 -1 + notice */
@@ -79,5 +87,7 @@ data class EjectResult(
     val tally: List<Int>,
     val abstain: Int,
     val robot: Boolean,
-    val bribeUsed: Boolean
+    val bribeUsed: Boolean,
+    val ballots: List<Pair<Int, Int?>> = emptyList(),   // 투표 기록 (투표한 사람, 대상) — 무기명 투표용지 사용자는 빠짐
+    val secretCount: Int = 0                             // 무기명으로 던져진 표 수
 )

@@ -18,7 +18,8 @@ object NightResolver {
         val killVotes: Map<Int, Int>,                // 킬 투표한 마피아 → 대상
         val activeAugments: Map<Int, Set<String>>,   // 이번 밤 사용한 1회성 증강
         val passiveAugments: Map<Int, Set<String>>,  // 보유 중인 지속 증강
-        val veteranShield: Set<Int>                  // 방어가 남아 있는 퇴역 군인
+        val veteranShield: Set<Int>,                 // 방어가 남아 있는 퇴역 군인
+        val augmentTargets: Map<Int, Int> = emptyMap()   // 대상을 고르는 증강(흔적 청소)의 대상 집
     )
 
     data class Result(
@@ -32,7 +33,10 @@ object NightResolver {
         val police: Map<Int, Pair<Int, PoliceVerdict>>,   // 경찰 → (대상, 결과)
         val drone: Map<Int, Pair<Int, List<Int>>>,        // 드론 → (대상, 방문자들)
         val scoop: Scoop?,
-        val shieldUsed: Int?
+        val shieldUsed: Int?,
+        val mineVictims: Map<Int, Int> = emptyMap(),        // 재머 지뢰 주인 → 무력화된 사람
+        val homeWatch: Map<Int, List<Int>> = emptyMap(),     // 소형 드론: 주인 → 내 집 방문자
+        val wipedHomes: Set<Int> = emptySet()                // 방문 기록이 지워진 집 (위장 커튼 · 흔적 청소)
     )
 
     /** 기자 특종: visited = 대상이 그 밤 다녀간 집 (null = 무행동) */
@@ -45,8 +49,15 @@ object NightResolver {
 
         val actions = input.actions.filter { (actor, a) -> alive(actor) && alive(a.target) }
 
-        // ① 트랩·재밍 — 양 진영 해커의 재밍이 동시에 먼저 발동한다.
-        val jammed = actions.filter { it.value.type == ActionType.JAM }.map { it.value.target }.toSet()
+        // ① 트랩·재밍 — 재머 지뢰와 양 진영 해커의 재밍이 동시에 먼저 발동한다.
+        //    재머 지뢰: 내 집에 접근한 사람(능력 대상 · 킬 투표 대상으로 나를 고른 사람) 중 1명을 무력화
+        val mineVictims = mutableMapOf<Int, Int>()
+        seats.indices.filter { alive(it) && uses(it, AugmentId.JAMMER_MINE) }.forEach { h ->
+            val approachers = (actions.filter { (actor, a) -> a.target == h && actor != h }.keys +
+                input.killVotes.filter { (voter, t) -> t == h && alive(voter) }.keys).distinct().sorted()
+            if (approachers.isNotEmpty()) mineVictims[h] = approachers[random.nextInt(approachers.size)]
+        }
+        val jammed = actions.filter { it.value.type == ActionType.JAM }.map { it.value.target }.toSet() + mineVictims.values
         // 무력화된 사람의 밤 행동은 전부 무효 (재밍 자체는 동시에 발동했으므로 유지)
         val effective = actions.filter { (actor, a) -> a.type == ActionType.JAM || actor !in jammed }
 
@@ -91,7 +102,10 @@ object NightResolver {
         val allVisits = mutableListOf<Pair<Int, Int>>()
         effective.forEach { (actor, a) -> if (a.target != actor) allVisits += actor to a.target }
         if (executor != null && attackTarget != null) allVisits += executor to attackTarget
-        val visits = allVisits.filter { (visitor, _) -> !uses(visitor, AugmentId.SILENCER) }
+        // 위장 커튼(내 집) · 흔적 청소(지정한 집)는 그 집의 방문 기록을 지운다
+        val wipedHomes = seats.indices.filter { uses(it, AugmentId.CURTAIN) }.toSet() +
+            input.augmentTargets.filter { (i, _) -> uses(i, AugmentId.TRACE_WIPE) }.values
+        val visits = allVisits.filter { (visitor, home) -> !uses(visitor, AugmentId.SILENCER) && home !in wipedHomes }
 
         val homeVisitCount = visits.groupingBy { it.second }.eachCount()
 
@@ -115,6 +129,11 @@ object NightResolver {
                 a.target to seen
             }
 
+        // 소형 드론: 드론 오퍼레이터의 내 집 자동 감시
+        val homeWatch = seats.indices
+            .filter { alive(it) && input.passiveAugments[it]?.contains(AugmentId.MINI_DRONE) == true }
+            .associateWith { h -> visits.filter { (v, home) -> home == h && v !in forged }.map { it.first }.distinct().sorted() }
+
         // ⑥ 예약·공지 — 기자 특종은 다음날 아침 전체 공개
         val scoop = effective.entries.firstOrNull { it.value.type == ActionType.REPORT }?.let { (reporter, a) ->
             val target = a.target
@@ -130,7 +149,8 @@ object NightResolver {
             jammed = jammed, attackTarget = attackTarget, executor = executor,
             killed = killed, savedBy = savedBy, visits = visits,
             homeVisitCount = homeVisitCount, police = police, drone = drone,
-            scoop = scoop, shieldUsed = shieldUsed
+            scoop = scoop, shieldUsed = shieldUsed,
+            mineVictims = mineVictims, homeWatch = homeWatch, wipedHomes = wipedHomes
         )
     }
 }

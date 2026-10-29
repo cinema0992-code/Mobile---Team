@@ -62,7 +62,18 @@ class Bots(private val g: GameEngine, private val random: Random) {
             }
             // 밤 증강: 가지고 있으면 절반 확률로 사용
             g.ownedOf(b).filter { AugmentRepo.get(it).timing == Augment.Timing.NIGHT }.distinct().forEach { id ->
-                if (random.nextDouble() < 0.5 && g.activeTonight[b]?.contains(id) != true) g.toggleNightAugment(b, id)
+                if (random.nextDouble() >= 0.5 || g.activeTonight[b]?.contains(id) == true) return@forEach
+                when (id) {
+                    // 흔적 청소: 오늘 밤 팀이 습격하는 집의 기록을 지운다
+                    AugmentId.TRACE_WIPE -> g.killVotes.values.firstOrNull()?.let { g.useTraceWipe(b, it) }
+                    // 헌금: 가진 증강 하나를 로봇 팀원에게
+                    AugmentId.OFFERING -> {
+                        val gift = g.giftable(b).pickOrNull()
+                        val to = g.giftTargets(b).pickOrNull()
+                        if (gift != null && to != null) g.giveAugment(b, to, gift)
+                    }
+                    else -> g.toggleNightAugment(b, id)
+                }
             }
             g.submitNight(b)
         }
@@ -140,6 +151,7 @@ class Bots(private val g: GameEngine, private val random: Random) {
             // 투표 증강
             if (target != null && AugmentId.DOUBLE_VOTE in g.ownedOf(b) && random.nextDouble() < 0.6) g.useDoubleVote(b)
             if (target != null && AugmentId.BRIBE in g.ownedOf(b) && random.nextDouble() < 0.6) g.useBribe(b, target)
+            if (AugmentId.SECRET_BALLOT in g.ownedOf(b) && random.nextDouble() < 0.5) g.useSecretBallot(b)
         }
     }
 

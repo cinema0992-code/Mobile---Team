@@ -40,6 +40,7 @@ class NoticeText(private val context: Context) {
         is Notice.Ejected -> s(R.string.notice_ejected, nick(n.who), s(if (n.robot) R.string.verdict_robot else R.string.verdict_human))
         Notice.NoEjection -> s(R.string.notice_no_ejection)
         is Notice.Win -> s(if (n.team == Team.CITIZEN) R.string.result_citizen_win else R.string.result_mafia_win)
+        is Notice.DogTag -> s(R.string.notice_dog_tag, nick(n.who))
 
         is Notice.Visited -> if (n.count != null) s(R.string.notice_visited_count, n.count) else s(R.string.notice_visited)
         is Notice.Police -> s(
@@ -64,5 +65,13 @@ class NoticeText(private val context: Context) {
         is Notice.KillFailed -> s(R.string.notice_kill_failed, nick(n.target))
         Notice.ReportNotAllowed -> s(R.string.guide_report_odd)
         is Notice.AugmentGained -> s(R.string.notice_augment, AugmentRepo.get(n.id).name)
+        is Notice.Alarm -> s(R.string.notice_alarm, n.count)
+        Notice.MineTriggered -> s(R.string.notice_mine)
+        is Notice.Backup -> s(R.string.notice_backup, nick(n.target))
+        is Notice.DoctorSaved -> s(R.string.notice_doctor_saved, nick(n.target))
+        is Notice.HomeWatch -> if (n.visitors.isEmpty()) s(R.string.notice_home_watch_none)
+        else s(R.string.notice_home_watch, n.visitors.joinToString(", ") { nick(it) })
+        is Notice.GiftReceived -> s(R.string.notice_gift_received, nick(n.from), AugmentRepo.get(n.id).name)
+        is Notice.GiftSent -> s(R.string.notice_gift_sent, nick(n.to), AugmentRepo.get(n.id).name)
     }
 }

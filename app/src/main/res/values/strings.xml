@@ -421,5 +421,24 @@
     <string name="info_rep">구역 대표 (투표권 2표)</string>
     <string name="info_reporter">정체 공개: 기자</string>
     <string name="info_job">직업: %1$s</string>
+    <string name="info_dog_tag">군번줄 공개: %1$s</string>
+
+    <!-- 증강 1차 20종: 추가 14종 -->
+    <string name="augment_wipe_title">흔적 청소 — 기록을 지울 집</string>
+    <string name="augment_offering_pick">헌금 — 넘길 증강</string>
+    <string name="augment_offering_to">헌금 — 받을 팀원</string>
+    <string name="augment_offering_none">넘길 증강이나 받을 팀원이 없습니다.</string>
+    <string name="augment_offering_done">%1$s 님에게 [%2$s]를 넘겼습니다.</string>
+    <string name="ballot_line">%1$s → %2$s</string>
+    <string name="ballot_secret">무기명 %1$d표</string>
+    <string name="notice_dog_tag">[군번줄] %1$s 님은 퇴역 군인이었습니다. (시민 증명)</string>
+    <string name="notice_alarm">[방범 알람] 어젯밤 방문자 %1$d명이 감지되었습니다.</string>
+    <string name="notice_mine">[재머 지뢰] 어젯밤 집에 접근한 사람 1명을 무력화했습니다.</string>
+    <string name="notice_backup">[지원 요청] 조사 대상 %1$s 님이 어젯밤 공격당했습니다.</string>
+    <string name="notice_doctor_saved">[왕진 가방] 보호한 %1$s 님에게 온 공격을 막아냈습니다.</string>
+    <string name="notice_home_watch">[소형 드론] 어젯밤 내 집 방문자: %1$s</string>
+    <string name="notice_home_watch_none">[소형 드론] 어젯밤 내 집 방문자 없음</string>
+    <string name="notice_gift_received">[헌금] %1$s 님에게서 [%2$s]를 받았습니다.</string>
+    <string name="notice_gift_sent">[헌금] %1$s 님에게 [%2$s]를 넘겼습니다.</string>
 </resources>
 

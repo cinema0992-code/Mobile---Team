@@ -1,5 +1,7 @@
 package com.pgh.ghosttable.data
 
+import com.pgh.ghosttable.R
+
 /**
  * 게임에 쓰는 고정 데이터 (샘플 방 목록, 직업 설명, AI 대사, 뽑기 아이템).
  * 서버를 붙이면 방 목록은 Firebase 에서 받아오게 바뀐다.
@@ -8,7 +10,7 @@ object GameData {
 
     val rooms = listOf(
         RoomInfo("K7Q2MX", "초보 환영! 규칙 설명해드려요", 5, 8, locked = false, playing = false),
-        RoomInfo("B3NE0N", "발전소 앞 집합 · 음성 필수", 9, 10, locked = false, playing = false),
+        RoomInfo("B3NE0N", "발전소 앞 집합", 9, 10, locked = false, playing = false),
         RoomInfo("GH0ST1", "고인물 랭크전", 10, 10, locked = false, playing = true),
         RoomInfo("P9D4ZL", "동아리 정기전", 4, 8, locked = true, playing = false),
         RoomInfo("X2C8RT", "블랙아웃 20초 생존기", 6, 6, locked = false, playing = true),
@@ -36,20 +38,20 @@ object GameData {
     val scanNames = listOf("경찰", "고스트", "의사", "해커", "기자", "광신도", "박사", "퇴역 군인", "드론 오퍼레이터")
 
     val citizenJobs = mapOf(
-        "경찰" to Job("POLICE", "밤마다 1명을 조사해 로봇인지 판정합니다.", "광신도는 진짜 인간이라 “인간”으로 나옵니다.", "P"),
-        "의사" to Job("DOCTOR", "밤마다 1명을 보호해 그 밤의 공격을 무효로 만듭니다.", "자기 자신은 보호할 수 없습니다. (증강 ‘자가 처방’으로만 1회 예외)", "D"),
-        "퇴역 군인" to Job("VETERAN", "공격을 1회 버팁니다.", "개조 부작용으로 경찰 조사에 ‘수상함’이 표시됩니다.", "V"),
-        "박사" to Job("DOCTOR OF SCIENCE", "증강 선택 때 등급 확률이 올라갑니다. (일반 40 · 희귀 48 · 특별 12)", "정보 능력은 없는 성장형 직업입니다.", "Dr"),
-        "기자" to Job("REPORTER", "짝수 밤에만 1명을 취재합니다. 다음 날 아침 대상의 그 밤 행동이 공개됩니다.", "특종의 대가로 기자의 정체도 함께 공개됩니다.", "R"),
-        "드론 오퍼레이터" to Job("DRONE OPERATOR", "밤마다 1명을 감시해 그 집 방문자의 신원을 확인합니다.", "고스트의 흔적 위조에는 속을 수 있습니다.", "Dn"),
-        "해커" to Job("HACKER", "밤마다 1명을 재밍해 그 밤 능력을 무효로 만듭니다.", "같은 대상을 연속으로 지목할 수 없습니다. 마피아 해커와 능력이 같아 재밍만으로는 진영을 알 수 없습니다.", "H"),
-        "일반 거주민" to Job("RESIDENT", "특수 능력은 없습니다. 증강과 추리로 승부합니다.", "능력이 없다는 것은 숨길 것도 없다는 뜻입니다.", "Re"),
+        "경찰" to Job("POLICE", "밤마다 1명을 조사해 로봇인지 판정합니다.", "광신도는 진짜 인간이라 “인간”으로 나옵니다.", R.drawable.role_police),
+        "의사" to Job("DOCTOR", "밤마다 1명을 보호해 그 밤의 공격을 무효로 만듭니다.", "자기 자신은 보호할 수 없습니다. (증강 ‘자가 처방’으로만 1회 예외)", R.drawable.role_doctor),
+        "퇴역 군인" to Job("VETERAN", "공격을 1회 버팁니다.", "개조 부작용으로 경찰 조사에 ‘수상함’이 표시됩니다.", R.drawable.role_veteran),
+        "박사" to Job("DOCTOR OF SCIENCE", "증강 선택 때 등급 확률이 올라갑니다. (일반 40 · 희귀 48 · 특별 12)", "정보 능력은 없는 성장형 직업입니다.", R.drawable.role_scientist),
+        "기자" to Job("REPORTER", "짝수 밤에만 1명을 취재합니다. 다음 날 아침 대상의 그 밤 행동이 공개됩니다.", "특종의 대가로 기자의 정체도 함께 공개됩니다.", R.drawable.role_reporter),
+        "드론 오퍼레이터" to Job("DRONE OPERATOR", "밤마다 1명을 감시해 그 집 방문자의 신원을 확인합니다.", "고스트의 흔적 위조에는 속을 수 있습니다.", R.drawable.role_drone_operator),
+        "해커" to Job("HACKER", "밤마다 1명을 재밍해 그 밤 능력을 무효로 만듭니다.", "같은 대상을 연속으로 지목할 수 없습니다. 마피아 해커와 능력이 같아 재밍만으로는 진영을 알 수 없습니다.", R.drawable.role_civilian_hacker),
+        "일반 거주민" to Job("RESIDENT", "특수 능력은 없습니다. 증강과 추리로 승부합니다.", "능력이 없다는 것은 숨길 것도 없다는 뜻입니다.", R.drawable.role_resident),
     )
 
     val mafiaJobs = mapOf(
-        "해커" to Job("ROGUE HACKER", "밤마다 1명을 재밍해 능력을 무효로 만들고, 킬 투표에 참여합니다.", "의사를 재밍해 킬을 통과시키는 콤보가 핵심입니다.", "H"),
-        "고스트" to Job("GHOST", "자신 또는 팀원 1명의 흔적을 위조합니다. 드론에 찍히지 않고, 기자 취재에는 ‘무행동’으로 나옵니다. 킬 투표에 참여합니다.", "드론·기자 같은 기록 정보의 카운터입니다.", "G"),
-        "광신도" to Job("ZEALOT", "실제 인간입니다. 경찰 조사에서 ‘인간’으로 판정됩니다. 마피아 채팅에 참여하지만 킬 투표에는 불참합니다.", "방출돼도 판독 결과는 “인간” — 시민을 혼란에 빠뜨리세요.", "Z"),
+        "해커" to Job("ROGUE HACKER", "밤마다 1명을 재밍해 능력을 무효로 만들고, 킬 투표에 참여합니다.", "의사를 재밍해 킬을 통과시키는 콤보가 핵심입니다.", R.drawable.role_mafia_hacker),
+        "고스트" to Job("GHOST", "자신 또는 팀원 1명의 흔적을 위조합니다. 드론에 찍히지 않고, 기자 취재에는 ‘무행동’으로 나옵니다. 킬 투표에 참여합니다.", "드론·기자 같은 기록 정보의 카운터입니다.", R.drawable.role_ghost),
+        "광신도" to Job("ZEALOT", "실제 인간입니다. 경찰 조사에서 ‘인간’으로 판정됩니다. 마피아 채팅에 참여하지만 킬 투표에는 불참합니다.", "방출돼도 판독 결과는 “인간” — 시민을 혼란에 빠뜨리세요.", R.drawable.role_fanatic),
     )
 
     fun jobOf(seat: Seat): Job =

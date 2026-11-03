@@ -14,9 +14,9 @@ object AppState {
     // ---------- 내 프로필 ----------
     var nick = ""
     var gender = Gender.MALE
-    var coins = 2400
-    var chips = 12
-    var pity = 46  // 특별 등급 확정까지 남은 횟수
+    var coins = AccountStore.START_COINS
+    var chips = 0
+    var pity = AccountStore.START_PITY  // 특별 등급 확정까지 남은 횟수
 
     // ---------- 옷장 (뽑기로 얻은 외형 아이템) ----------
     val inventory = mutableListOf<GachaItem>()
@@ -27,6 +27,33 @@ object AppState {
         if (equipped[item.slot] == item) equipped.remove(item.slot) else equipped[item.slot] = item
     }
 
+    // ---------- 성장 기록 (레벨 · 경험치 · 전적) — 계정과 함께 기기에 저장 ----------
+    var progress = AccountStore.Progress()
+
+    data class GameReward(val exp: Int, val result: LevelRules.Result, val win: Boolean, val survived: Boolean)
+
+    /** 이번 판 보상 (판이 끝날 때 한 번만 지급 — null 이면 아직 안 받음) */
+    var lastReward: GameReward? = null
+
+    /**
+     * 게임이 끝났을 때 한 번 부른다: 경험치 · 레벨업 코인 · 전적을 반영한다.
+     * (저장은 화면에서 AccountStore.saveState 로)
+     */
+    fun recordGame(win: Boolean, team: Team, survived: Boolean): GameReward {
+        val gain = LevelRules.expForGame(win, survived)
+        val r = LevelRules.addExp(progress.level, progress.exp, gain)
+        progress = progress.copy(
+            level = r.level,
+            exp = r.exp,
+            wins = progress.wins + (if (win) 1 else 0),
+            losses = progress.losses + (if (win) 0 else 1),
+            citizenWins = progress.citizenWins + (if (win && team == Team.CITIZEN) 1 else 0),
+            mafiaWins = progress.mafiaWins + (if (win && team == Team.MAFIA) 1 else 0)
+        )
+        coins += r.coins
+        return GameReward(gain, r, win, survived)
+    }
+
     val shownNick get() = nick.ifBlank { "PGH_유령" }
     fun me() = Player(shownNick, gender, Kind.ME)
 
@@ -34,7 +61,6 @@ object AppState {
     var bgm = 70
     var sfx = 80
     var vibrate = true
-    var pushToTalk = false
     var forceTeam: Team? = null  // 테스트용 '내 진영 고정'
     var testSpeed = 1            // 테스트용 진행 속도 (1 = 기획서 시간 그대로, 4 = 4배 빠르게)
 
@@ -52,7 +78,7 @@ object AppState {
         if (r.playing) return JoinResult.PLAYING
         if (r.count >= r.capacity) return JoinResult.FULL
         val players = GameData.others.take(r.count).map { Player(it.first, it.second, Kind.HUMAN) } + me()
-        room = WaitRoom(r.code, r.name, r.capacity, isHost = false, players = players)
+        room = WaitRoom(r.code, r.name, r.capacity, hostIndex = 0, players = players)
         ready = false
         return JoinResult.OK
     }
@@ -69,7 +95,7 @@ object AppState {
     }
 
     fun createRoom(name: String, capacity: Int) {
-        room = WaitRoom(Rules.randomCode(), name.ifBlank { "새 게임방" }, capacity, isHost = true, players = listOf(me()))
+        room = WaitRoom(Rules.randomCode(), name.ifBlank { "새 게임방" }, capacity, hostIndex = 0, players = listOf(me()))
         ready = false
     }
 
@@ -101,14 +127,23 @@ object AppState {
     fun kick(index: Int) {
         val r = room ?: return
         val p = r.players.getOrNull(index) ?: return
-        if (r.isHost && p.kind != Kind.ME) {
-            room = r.copy(players = r.players.filterIndexed { k, _ -> k != index })
+        if (r.isHost && p.kind != Kind.ME) room = r.without(index)
+    }
+
+    /** 방장이 다른 사람에게 방장을 넘긴다 (AI 제외). 나는 일반 참가자가 되어 다시 준비해야 한다 */
+    fun transferHost(index: Int) {
+        val r = room ?: return
+        val p = r.players.getOrNull(index) ?: return
+        if (r.isHost && p.kind == Kind.HUMAN) {
+            room = r.copy(hostIndex = index)
+            ready = false
         }
     }
 
     fun clearAI() {
         val r = room ?: return
-        room = r.copy(players = r.players.filter { it.kind != Kind.AI })
+        val list = r.players.filter { it.kind != Kind.AI }
+        room = r.copy(players = list, hostIndex = list.indexOf(r.players[r.hostIndex]).coerceAtLeast(0))
     }
 
     // ===== 역할 배정 =====
@@ -124,6 +159,7 @@ object AppState {
     fun startGame() {
         val rs = role ?: return
         game = GameEngine(rs.seats, rs.meIndex).also { it.start() }
+        lastReward = null
         role = null
     }
 

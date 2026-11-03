@@ -47,6 +47,7 @@
                     android:orientation="horizontal">
 
                     <TextView
+                        android:id="@+id/txtLevel"
                         style="@style/Text.Display.Number"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -64,13 +65,15 @@
                         android:maxLines="1" />
                 </LinearLayout>
 
+                <!-- 경험치 막대 (다음 레벨까지) -->
                 <ProgressBar
+                    android:id="@+id/progressExp"
                     style="?android:attr/progressBarStyleHorizontal"
                     android:layout_width="match_parent"
                     android:layout_height="5dp"
                     android:layout_marginTop="4dp"
                     android:max="100"
-                    android:progress="62"
+                    android:progress="0"
                     android:progressBackgroundTint="@color/disabled"
                     android:progressTint="@color/cyan" />
             </LinearLayout>

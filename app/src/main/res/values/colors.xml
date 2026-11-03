@@ -56,6 +56,8 @@
     <color name="white_12">#1FFFFFFF</color>
     <color name="ai_slot">#FF14222E</color>
     <color name="ai_line">#FF2A4A5A</color>
+    <color name="night_bg">#FF02030A</color>
+    <color name="night_bar">#FF06070F</color>
     <color name="day_bar">#FF0F1828</color>
     <color name="vote_bar">#FF1A1020</color>
     <color name="maf_chat_bg">#FF140F1C</color>

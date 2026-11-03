@@ -88,17 +88,17 @@
             app:layout_constraintTop_toTopOf="parent" />
 
         <ImageView
-            android:id="@+id/imgTeamCharacter"
-            android:layout_width="wrap_content"
+            android:id="@+id/imgRoleIcon"
+            android:layout_width="0dp"
             android:layout_height="0dp"
-            android:adjustViewBounds="true"
             android:contentDescription="@null"
             android:scaleType="fitCenter"
-            android:translationY="40dp"
             app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintDimensionRatio="1:1"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintHeight_percent="0.66"
-            app:layout_constraintStart_toStartOf="parent" />
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintWidth_percent="0.62" />
 
         <View
             android:layout_width="0dp"
@@ -109,7 +109,21 @@
             app:layout_constraintHeight_percent="0.3"
             app:layout_constraintStart_toStartOf="parent" />
 
+        <!-- 아이콘이 내려간 뒤 그 위에 나오는 직업 이름 -->
+        <TextView
+            android:id="@+id/txtRevealJob"
+            style="@style/Text.Title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:shadowRadius="20"
+            android:textSize="30sp"
+            android:translationY="@dimen/role_icon_drop"
+            app:layout_constraintBottom_toTopOf="@id/imgRoleIcon"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent" />
+
         <LinearLayout
+            android:id="@+id/teamTextBlock"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="46dp"
@@ -147,6 +161,7 @@
         </LinearLayout>
 
         <LinearLayout
+            android:id="@+id/teamTapBlock"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginBottom="48dp"
@@ -215,7 +230,7 @@
             android:clipToOutline="true"
             android:orientation="vertical">
 
-            <!-- 카드 윗부분: 배경 그림 + 큰 직업 기호 + 직업 이름 -->
+            <!-- 카드 윗부분: 배경 그림 + 직업 아이콘 + 직업 이름 -->
             <FrameLayout
                 android:id="@+id/cardTop"
                 android:layout_width="match_parent"
@@ -230,18 +245,14 @@
                     android:scaleType="centerCrop"
                     android:src="@drawable/city" />
 
-                <TextView
-                    android:id="@+id/txtMark"
-                    style="@style/Text.Display"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="bottom|end"
-                    android:alpha="0.18"
-                    android:letterSpacing="0"
-                    android:textSize="96sp"
-                    android:textStyle="bold|italic"
-                    android:translationX="6dp"
-                    android:translationY="26dp" />
+                <ImageView
+                    android:id="@+id/imgJobIcon"
+                    android:layout_width="88dp"
+                    android:layout_height="88dp"
+                    android:layout_gravity="center_vertical|end"
+                    android:layout_marginEnd="12dp"
+                    android:contentDescription="@null"
+                    android:scaleType="fitCenter" />
 
                 <LinearLayout
                     android:layout_width="wrap_content"
@@ -449,28 +460,5 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
             android:textColor="@color/muted" />
-
-        <LinearLayout
-            android:id="@+id/waitButtons"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="30dp"
-            android:orientation="vertical"
-            android:visibility="invisible">
-
-            <TextView
-                android:id="@+id/btnEnterGame"
-                style="@style/Button.Gt"
-                android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:text="@string/role_enter_game" />
-
-            <TextView
-                android:id="@+id/btnReassign"
-                style="@style/Button.Gt.Outline.Small"
-                android:layout_width="match_parent"
-                android:layout_marginTop="8dp"
-                android:text="@string/role_reassign" />
-        </LinearLayout>
     </LinearLayout>
 </FrameLayout>

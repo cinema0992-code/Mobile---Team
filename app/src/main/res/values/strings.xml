@@ -50,9 +50,6 @@
     <string name="settings_bgm">배경음</string>
     <string name="settings_sfx">효과음</string>
     <string name="settings_vibrate">진동</string>
-    <string name="settings_voice">음성 채팅</string>
-    <string name="settings_open_mic">오픈 마이크</string>
-    <string name="settings_ptt">푸시투톡</string>
     <string name="settings_force_team">역할 배정 테스트 · 내 진영 고정</string>
     <string name="team_random">랜덤</string>
     <string name="team_citizen">시민</string>
@@ -61,7 +58,7 @@
     <string name="settings_version">버전 0.1.0</string>
 
     <!-- 로비 공통 -->
-    <string name="level">Lv.12</string>
+    <string name="level">Lv.%1$d</string>
     <string name="nav_home_en">HOME</string>
     <string name="nav_home">홈</string>
     <string name="nav_rooms_en">ROOMS</string>
@@ -71,11 +68,8 @@
 
     <!-- 03 홈 -->
     <string name="home_citizen_id">CITIZEN ID · S7</string>
-    <string name="home_badge">블랙아웃 생존자</string>
-    <string name="home_main_job">주 직업</string>
-    <string name="home_main_job_value">보안 요원</string>
     <string name="home_exp">EXP</string>
-    <string name="home_exp_value">1,240 / 2,000</string>
+    <string name="home_exp_value">%1$,d / %2$,d</string>
     <string name="stat_play">플레이</string>
     <string name="stat_rate">승률</string>
     <string name="stat_citizen_win">시민 승</string>
@@ -109,7 +103,7 @@
     <!-- 방 만들기 · 코드 입장 시트 -->
     <string name="create_title">방 만들기</string>
     <string name="create_name_label">방 제목</string>
-    <string name="create_name_default">초보 환영 · 마이크 자유</string>
+    <string name="create_name_default">초보 환영</string>
     <string name="create_capacity">최대 인원</string>
     <string name="create_public">공개방</string>
     <string name="create_private">비밀방</string>
@@ -163,10 +157,6 @@
     <string name="room_clear_ai">AI 비우기</string>
     <string name="room_ai_hint">빈 칸을 누르면 AI가 1명씩 들어옵니다. 다른 사람 칸을 누르면 정보 보기 · 퇴장시키기 메뉴가 열립니다. AI 표시는 대기실에서만 보이고, 게임이 시작되면 무작위 닉네임 속에 섞입니다.</string>
     <string name="room_chat">LOBBY CHAT</string>
-    <string name="room_chat_1_name">neon_kim</string>
-    <string name="room_chat_1">6명 모이면 바로 시작해요</string>
-    <string name="room_chat_2_name">유령7호</string>
-    <string name="room_chat_2">마이크 켜고 하실 분?</string>
     <string name="room_joined">%1$s 님이 입장했습니다.</string>
     <string name="room_ai_count">AI 플레이어 %1$d명이 참가 중입니다.</string>
     <string name="room_start">게임 시작 (%1$d명)</string>
@@ -220,8 +210,6 @@
     <string name="role_waiting">다른 플레이어가 역할을 확인하는 중</string>
     <string name="role_ready">1일차 낮이 시작됩니다</string>
     <string name="role_progress">%1$d / %2$d</string>
-    <string name="role_enter_game">게임 입장</string>
-    <string name="role_reassign">다시 배정해보기</string>
 
     <!-- 07 인게임 -->
     <string name="game_day_discussion">DAY %1$d · DISCUSSION</string>
@@ -269,22 +257,27 @@
     <string name="arrow_right">→</string>
     <string name="google_g">G</string>
     <string name="gacha_logo">GT</string>
-    <string name="stat_play_value">48</string>
-    <string name="stat_rate_value" formatted="false">56%</string>
-    <string name="stat_citizen_win_value">18</string>
-    <string name="stat_mafia_win_value">9</string>
 
     <!-- 공통 다이얼로그 [Ch10] -->
     <string name="dialog_close">나가기</string>
+    <string name="dialog_confirm">확인</string>
     <string name="dialog_cancel">취소</string>
     <string name="none">없음</string>
 
     <!-- 대기실: 나가기 · 프로필 메뉴 -->
     <string name="leave_title">방 나가기</string>
     <string name="leave_message">이 방에서 나가시겠습니까?</string>
-    <string name="leave_message_host">방장이 나가면 방장 권한이 다음 참가자에게 넘어갑니다. 나가시겠습니까?</string>
+    <string name="leave_message_close">다른 사람이 없어 방장이 나가면 이 방은 사라집니다. 나가시겠습니까?</string>
+    <string name="leave_message_host">방장이 나가면 가장 먼저 들어온 참가자에게 방장이 넘어갑니다. 나가시겠습니까?</string>
     <string name="leave_ok">나가기</string>
     <string name="menu_kick">퇴장시키기</string>
+    <string name="menu_transfer">방장 넘기기</string>
+    <string name="transfer_title">방장 넘기기</string>
+    <string name="transfer_message">%1$s 님에게 방장을 넘길까요? 게임 시작과 AI 관리 권한이 함께 넘어갑니다.</string>
+    <string name="toast_transferred">%1$s 님이 방장이 되었습니다.</string>
+    <string name="logout">로그아웃</string>
+    <string name="logout_title">로그아웃할까요?</string>
+    <string name="logout_message">레벨과 전적은 이 기기에 그대로 남고, 타이틀 화면으로 돌아갑니다.</string>
     <string name="menu_info">정보 보기</string>
     <string name="menu_close">나가기</string>
     <string name="kick_title">퇴장시키기</string>
@@ -294,6 +287,12 @@
     <string name="profile_info">구분: %1$s\n외형: %2$s\n레벨: Lv.%3$d\n플레이: %4$d판 · 승률 %5$d%%</string>
 
     <!-- 설정: 테스트용 진행 속도 -->
+    <string name="reset_account">계정 초기화</string>
+    <string name="reset_title">계정을 초기화할까요?</string>
+    <string name="reset_message">닉네임, 성별, 레벨, 전적, 코인, 뽑은 아이템이 모두 지워지고 되돌릴 수 없습니다.</string>
+    <string name="reset_ok">초기화</string>
+    <string name="toast_reset_done">계정을 초기화했습니다.</string>
+    <string name="toast_penalty">탈주 패널티: %1$d분 %2$02d초 동안 게임에 참가할 수 없습니다.</string>
     <string name="settings_speed">테스트 · 게임 진행 속도</string>
     <string name="speed_normal">기획서 시간 (×1)</string>
     <string name="speed_fast">빠르게 (×4)</string>
@@ -312,7 +311,13 @@
     <string name="phase_end_en">GAME OVER</string>
     <string name="phase_end">게임 종료</string>
     <string name="game_timer_full">%1$d:%2$02d</string>
+    <string name="night_fall">밤이 되었습니다</string>
+    <string name="game_skip">넘기기</string>
     <string name="game_no_back">게임 도중에는 나갈 수 없습니다.</string>
+    <string name="dead_leave_title">게임에서 나갈까요?</string>
+    <string name="dead_leave_message">사망했으므로 나갈 수 있습니다. 남은 판은 끝까지 진행되고, 그 결과로 전적과 경험치를 받습니다.</string>
+    <string name="dead_leave_win">이번 판 승리 · EXP +%1$d</string>
+    <string name="dead_leave_lose">이번 판 패배 · EXP +%1$d</string>
 
     <!-- 인게임: 탭 · 표시 -->
     <string name="game_tab_dead">사망자 채팅</string>
@@ -441,6 +446,17 @@
     <string name="slot_outfit">의상</string>
     <string name="slot_motion">모션</string>
     <string name="slot_id_card">신분증</string>
+    <!-- 레벨 · 전적 -->
+    <string name="stat_wins">승</string>
+    <string name="stat_losses">패</string>
+    <string name="stat_team_wins">시민 · 마피아 승</string>
+    <string name="stat_rate_value">%1$d%%</string>
+    <string name="stat_team_value">%1$d · %2$d</string>
+    <string name="exp_max">MAX</string>
+    <string name="end_reward_exp">EXP +%1$d</string>
+    <string name="end_reward_detail">참여 %1$d · 승리 %2$d · 생존 %3$d</string>
+    <string name="end_level_up">Lv.%1$d 달성! 코인 +%2$d</string>
+    <string name="end_level_now">Lv.%1$d · 다음 레벨까지 %2$d EXP</string>
     <string name="info_dog_tag">군번줄 공개: %1$s</string>
 
     <!-- 증강 1차 20종: 추가 14종 -->
@@ -449,8 +465,6 @@
     <string name="augment_offering_to">헌금 — 받을 팀원</string>
     <string name="augment_offering_none">넘길 증강이나 받을 팀원이 없습니다.</string>
     <string name="augment_offering_done">%1$s 님에게 [%2$s]를 넘겼습니다.</string>
-    <string name="ballot_line">%1$s → %2$s</string>
-    <string name="ballot_secret">무기명 %1$d표</string>
     <string name="notice_dog_tag">[군번줄] %1$s 님은 퇴역 군인이었습니다. (시민 증명)</string>
     <string name="notice_alarm">[방범 알람] 어젯밤 방문자 %1$d명이 감지되었습니다.</string>
     <string name="notice_mine">[재머 지뢰] 어젯밤 집에 접근한 사람 1명을 무력화했습니다.</string>

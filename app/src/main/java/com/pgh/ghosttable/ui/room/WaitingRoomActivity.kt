@@ -71,10 +71,15 @@ class WaitingRoomActivity : AppCompatActivity() {
      * [Ch10 AlertDialog] 방 나가기 확인. 방장은 방장 권한이 다음 참가자에게 넘어간다는 안내를 함께 보여 준다.
      */
     private fun confirmLeave() {
-        val host = AppState.room?.isHost == true
+        val room = AppState.room
+        val message = when {
+            room?.isHost != true -> R.string.leave_message
+            room.without(room.hostIndex) == null -> R.string.leave_message_close   // AI 만 남으면 방이 사라진다
+            else -> R.string.leave_message_host
+        }
         AlertDialog.Builder(this)
             .setTitle(R.string.leave_title)
-            .setMessage(if (host) R.string.leave_message_host else R.string.leave_message)
+            .setMessage(message)
             .setPositiveButton(R.string.leave_ok) { _, _ -> leave() }
             .setNegativeButton(R.string.dialog_cancel, null)
             .show()
@@ -87,12 +92,14 @@ class WaitingRoomActivity : AppCompatActivity() {
 
     /**
      * [Ch10 목록 다이얼로그 setItems()] 다른 사람 프로필을 누르면 나오는 메뉴.
-     *   방장: 퇴장시키기 · 정보 보기 · 나가기   /   참가자: 정보 보기 · 나가기
+     *   방장: 퇴장시키기 · 방장 넘기기(사람만) · 정보 보기 · 나가기   /   참가자: 정보 보기 · 나가기
      * (여기서 '나가기'는 메뉴 닫기)
      */
     private fun showProfileMenu(room: WaitRoom, index: Int) {
         val p = room.players.getOrNull(index) ?: return
-        val items = if (room.isHost) {
+        val items = if (room.isHost && p.kind == Kind.HUMAN) {
+            arrayOf(getString(R.string.menu_kick), getString(R.string.menu_transfer), getString(R.string.menu_info), getString(R.string.menu_close))
+        } else if (room.isHost) {
             arrayOf(getString(R.string.menu_kick), getString(R.string.menu_info), getString(R.string.menu_close))
         } else {
             arrayOf(getString(R.string.menu_info), getString(R.string.menu_close))
@@ -102,6 +109,7 @@ class WaitingRoomActivity : AppCompatActivity() {
             .setItems(items) { _, which ->
                 when (items[which]) {
                     getString(R.string.menu_kick) -> confirmKick(index, p)
+                    getString(R.string.menu_transfer) -> confirmTransfer(index, p)
                     getString(R.string.menu_info) -> showProfileInfo(room, index, p)
                 }
             }
@@ -121,6 +129,19 @@ class WaitingRoomActivity : AppCompatActivity() {
             .show()
     }
 
+    private fun confirmTransfer(index: Int, p: Player) {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.transfer_title)
+            .setMessage(getString(R.string.transfer_message, p.name))
+            .setPositiveButton(R.string.dialog_confirm) { _, _ ->
+                AppState.transferHost(index)
+                toast(getString(R.string.toast_transferred, p.name))
+                render()
+            }
+            .setNegativeButton(R.string.dialog_cancel, null)
+            .show()
+    }
+
     /** 정보 보기 — 서버 연동 전이라 레벨·전적은 이름으로 만든 샘플 값 */
     private fun showProfileInfo(room: WaitRoom, index: Int, p: Player) {
         val seed = p.name.hashCode().let { if (it < 0) -it else it }
@@ -129,7 +150,7 @@ class WaitingRoomActivity : AppCompatActivity() {
         val rate = 35 + seed % 30
         val type = when {
             p.kind == Kind.AI -> getString(R.string.info_type_ai, p.persona)
-            !room.isHost && index == 0 -> getString(R.string.slot_host)   // 참가자 시점에서 첫 칸이 방장
+            index == room.hostIndex -> getString(R.string.slot_host)
             else -> getString(R.string.slot_player)
         }
         val gender = getString(if (p.gender == Gender.MALE) R.string.male_ko else R.string.female_ko)
@@ -210,7 +231,7 @@ class WaitingRoomActivity : AppCompatActivity() {
 
         val me = p.kind == Kind.ME
         val ai = p.kind == Kind.AI
-        val isHostPlayer = if (room.isHost) me else index == 0
+        val isHostPlayer = index == room.hostIndex
 
         s.empty.show(false)
         s.filled.show(true)
@@ -233,8 +254,8 @@ class WaitingRoomActivity : AppCompatActivity() {
 
         // 왼쪽 위 태그
         val (tag, bg, fg) = when {
-            ai -> Triple(R.string.tag_ai, R.color.cyan_light, R.color.on_cyan)
             isHostPlayer -> Triple(R.string.tag_host, R.color.amber, R.color.on_amber)
+            ai -> Triple(R.string.tag_ai, R.color.cyan_light, R.color.on_cyan)
             me -> Triple(if (AppState.ready) R.string.tag_ready else R.string.tag_you, R.color.cyan, R.color.on_cyan)
             else -> Triple(R.string.tag_ready, R.color.green, R.color.on_green)
         }

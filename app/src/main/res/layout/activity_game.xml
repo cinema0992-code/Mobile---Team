@@ -52,6 +52,17 @@
                     android:textSize="17sp" />
             </LinearLayout>
 
+            <!-- 테스트용: 남은 시간을 건너뛰고 다음 단계로 (출시 전 삭제) -->
+            <TextView
+                android:id="@+id/btnSkipTime"
+                style="@style/Button.Gt.Outline.Small"
+                android:layout_width="wrap_content"
+                android:layout_height="32dp"
+                android:layout_marginStart="6dp"
+                android:paddingHorizontal="8dp"
+                android:text="@string/game_skip"
+                android:textSize="11sp" />
+
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -75,6 +86,17 @@
                     android:progressBackgroundTint="@color/disabled"
                     android:progressTint="@color/text" />
             </LinearLayout>
+
+            <!-- 내가 사망하면 보이는 나가기 -->
+            <TextView
+                android:id="@+id/btnDeadLeave"
+                style="@style/Button.Gt.Outline.Small"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:layout_marginEnd="6dp"
+                android:paddingHorizontal="10dp"
+                android:text="@string/leave_ok"
+                android:visibility="gone" />
 
             <LinearLayout
                 android:id="@+id/btnMyRole"
@@ -385,5 +407,11 @@
     <include
         android:id="@+id/endOverlay"
         layout="@layout/overlay_end"
+        android:visibility="gone" />
+
+    <!-- 밤 시작: 정전 깜빡임 + "밤이 되었습니다" -->
+    <include
+        android:id="@+id/blackoutOverlay"
+        layout="@layout/overlay_blackout"
         android:visibility="gone" />
 </FrameLayout>

@@ -151,7 +151,6 @@ class Bots(private val g: GameEngine, private val random: Random) {
             // 투표 증강
             if (target != null && AugmentId.DOUBLE_VOTE in g.ownedOf(b) && random.nextDouble() < 0.6) g.useDoubleVote(b)
             if (target != null && AugmentId.BRIBE in g.ownedOf(b) && random.nextDouble() < 0.6) g.useBribe(b, target)
-            if (AugmentId.SECRET_BALLOT in g.ownedOf(b) && random.nextDouble() < 0.5) g.useSecretBallot(b)
         }
     }
 

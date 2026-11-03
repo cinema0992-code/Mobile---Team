@@ -76,9 +76,9 @@ class TitleActivity : AppCompatActivity() {
         s.editNick.doAfterTextChanged { checkNick() }
 
         s.btnEnter.setOnClickListener {
-            AppState.nick = s.editNick.text.toString()
             // 처음 가입: 닉네임과 성별을 저장한다. 성별은 이후 바꿀 수 없다.
-            AccountStore.save(this, AppState.nick, AppState.gender)
+            AccountStore.save(this, s.editNick.text.toString(), AppState.gender)
+            AccountStore.restore(this)                       // 새 계정: Lv.1 · 0승 0패
             showStep(Step.LOADING)
             handler.postDelayed({ enterLobby() }, 1300)   // 접속 중 연출
         }
@@ -86,13 +86,10 @@ class TitleActivity : AppCompatActivity() {
 
     /** 이 기기에 만든 계정이 있으면 그 계정(성별 고정)으로 바로 입장, 없으면 시민 등록 */
     private fun login() {
-        val account = AccountStore.load(this)
-        if (account == null) {
+        if (!AccountStore.restore(this)) {
             showStep(Step.NICK)
             return
         }
-        AppState.nick = account.nick
-        AppState.gender = account.gender
         showStep(Step.LOADING)
         handler.postDelayed({ enterLobby() }, 1300)
     }

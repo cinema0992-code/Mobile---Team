@@ -1,6 +1,7 @@
 package com.pgh.ghosttable.data
 
 import androidx.annotation.ColorRes
+import androidx.annotation.DrawableRes
 import com.pgh.ghosttable.R
 
 // [Ch4·5] enum class · data class 로 게임에 쓰는 데이터 모양을 정의한다.
@@ -35,11 +36,28 @@ data class WaitRoom(
     val code: String,
     val name: String,
     val capacity: Int,
-    val isHost: Boolean,
+    val hostIndex: Int,          // players 는 들어온 순서, 그중 방장의 위치
     val players: List<Player>
-)
+) {
+    val isHost get() = players.getOrNull(hostIndex)?.kind == Kind.ME
 
-data class Job(val en: String, val ability: String, val note: String, val mark: String)
+    /**
+     * index 번째 사람이 나간 뒤의 방. AI 만 남거나 아무도 없으면 방이 사라진다(null).
+     * 방장이 나가면 가장 먼저 들어온 사람에게 넘어간다. AI 는 방장이 될 수 없다.
+     */
+    fun without(index: Int): WaitRoom? {
+        val left = players.filterIndexed { i, _ -> i != index }
+        if (left.all { it.kind == Kind.AI }) return null
+        val host = when {
+            index == hostIndex -> left.indexOfFirst { it.kind != Kind.AI }
+            index < hostIndex -> hostIndex - 1
+            else -> hostIndex
+        }
+        return copy(players = left, hostIndex = host)
+    }
+}
+
+data class Job(val en: String, val ability: String, val note: String, @param:DrawableRes val icon: Int)
 
 /** 게임 내 좌석: 플레이어 + 배정된 진영·직업·이번 판 무작위 닉네임 */
 data class Seat(

@@ -84,7 +84,7 @@
                 android:layout_marginTop="8dp"
                 android:textSize="16sp" />
 
-            <!-- 장착한 칭호 (옷장에서 바꿈) -->
+            <!-- 장착한 칭호 (옷장에서 바꿈, 없으면 코드에서 숨김) -->
             <TextView
                 android:id="@+id/txtTitleBadge"
                 android:layout_width="wrap_content"
@@ -94,36 +94,16 @@
                 android:backgroundTint="@color/mag_soft"
                 android:paddingHorizontal="8dp"
                 android:paddingVertical="2dp"
-                android:text="@string/home_badge"
                 android:textColor="@color/mag"
                 android:textSize="11sp"
-                android:textStyle="bold" />
+                android:textStyle="bold"
+                android:visibility="gone" />
 
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
                 android:layout_marginVertical="8dp"
                 android:background="@color/line" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal">
-
-                <TextView
-                    style="@style/Text.Caption"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/home_main_job" />
-
-                <TextView
-                    style="@style/Text.Caption"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/home_main_job_value"
-                    android:textColor="@color/text" />
-            </LinearLayout>
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -139,6 +119,7 @@
                     android:text="@string/home_exp" />
 
                 <TextView
+                    android:id="@+id/txtExp"
                     style="@style/Text.Caption"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -184,23 +165,23 @@
             android:rowCount="2">
 
             <LinearLayout style="@style/StatCell">
-                <TextView style="@style/StatCell.Key" android:text="@string/stat_play" />
-                <TextView style="@style/StatCell.Value" android:text="@string/stat_play_value" />
+                <TextView style="@style/StatCell.Key" android:text="@string/stat_wins" />
+                <TextView android:id="@+id/txtStatWins" style="@style/StatCell.Value" android:textColor="@color/cyan" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/StatCell">
+                <TextView style="@style/StatCell.Key" android:text="@string/stat_losses" />
+                <TextView android:id="@+id/txtStatLosses" style="@style/StatCell.Value" android:textColor="@color/mag" />
             </LinearLayout>
 
             <LinearLayout style="@style/StatCell">
                 <TextView style="@style/StatCell.Key" android:text="@string/stat_rate" />
-                <TextView style="@style/StatCell.Value" android:text="@string/stat_rate_value" android:textColor="@color/cyan" />
+                <TextView android:id="@+id/txtStatRate" style="@style/StatCell.Value" />
             </LinearLayout>
 
             <LinearLayout style="@style/StatCell">
-                <TextView style="@style/StatCell.Key" android:text="@string/stat_citizen_win" />
-                <TextView style="@style/StatCell.Value" android:text="@string/stat_citizen_win_value" />
-            </LinearLayout>
-
-            <LinearLayout style="@style/StatCell">
-                <TextView style="@style/StatCell.Key" android:text="@string/stat_mafia_win" />
-                <TextView style="@style/StatCell.Value" android:text="@string/stat_mafia_win_value" android:textColor="@color/mag" />
+                <TextView style="@style/StatCell.Key" android:text="@string/stat_team_wins" />
+                <TextView android:id="@+id/txtStatTeam" style="@style/StatCell.Value" android:textSize="13sp" />
             </LinearLayout>
         </GridLayout>
 

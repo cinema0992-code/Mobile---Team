@@ -128,35 +128,6 @@
             tools:ignore="UseSwitchCompatOrMaterialXml"
             xmlns:tools="http://schemas.android.com/tools" />
 
-        <!-- 음성 채팅 -->
-        <TextView
-            style="@style/Text.Body"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/settings_voice" />
-
-        <RadioGroup
-            android:id="@+id/groupVoice"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_segment_group"
-            android:orientation="horizontal"
-            android:padding="4dp">
-
-            <RadioButton
-                android:id="@+id/radioOpenMic"
-                style="@style/Segment.Gt"
-                android:text="@string/settings_open_mic" />
-
-            <RadioButton
-                android:id="@+id/radioPtt"
-                style="@style/Segment.Gt"
-                android:layout_marginStart="4dp"
-                android:text="@string/settings_ptt" />
-        </RadioGroup>
-
         <!-- 역할 배정 테스트 -->
         <TextView
             style="@style/Text.Body"
@@ -220,6 +191,31 @@
                 android:layout_marginStart="4dp"
                 android:text="@string/speed_fast" />
         </RadioGroup>
+
+        <!-- 계정: 로그아웃(로그인 중일 때) · 초기화(저장된 계정이 있을 때) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/btnLogout"
+                style="@style/Button.Gt.Outline.Small"
+                android:layout_width="0dp"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:text="@string/logout"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/btnResetAccount"
+                style="@style/Button.Gt.Outline.Small"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:text="@string/reset_account"
+                android:visibility="gone" />
+        </LinearLayout>
 
         <View
             android:layout_width="match_parent"

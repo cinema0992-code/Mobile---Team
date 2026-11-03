@@ -14,9 +14,11 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.widget.doAfterTextChanged
 import com.pgh.ghosttable.R
+import com.pgh.ghosttable.data.AccountStore
 import com.pgh.ghosttable.data.AppState
 import com.pgh.ghosttable.data.GameData
 import com.pgh.ghosttable.data.Grade
+import com.pgh.ghosttable.data.LevelRules
 import com.pgh.ghosttable.data.Team
 import com.pgh.ghosttable.data.game.ActionType
 import com.pgh.ghosttable.data.game.Augment
@@ -63,7 +65,6 @@ class GameActivity : AppCompatActivity() {
     private var pickSel: Int? = null     // 대표 선출 · 투표에서 고른 대상
     private var useDouble = false        // 이번 투표에 이중 투표권 사용
     private var bribeTarget: Int? = null // 이번 투표에 매수 대상
-    private var useSecret = false        // 이번 투표에 무기명 투표용지 사용
 
     private val g: GameEngine? get() = AppState.game
 
@@ -78,6 +79,8 @@ class GameActivity : AppCompatActivity() {
         val game = g ?: run { finish(); return }
 
         binding.btnMyRole.setOnClickListener { showMyRoleDialog(game) }
+        binding.btnDeadLeave.setOnClickListener { confirmDeadLeave(game) }
+        binding.btnSkipTime.setOnClickListener { advance() }   // 테스트용
         binding.tabFirst.setOnClickListener { tab = 0; render() }
         binding.tabSecond.setOnClickListener { tab = 1; render() }
         binding.groupPickMode.setOnCheckedChangeListener { _, id ->
@@ -105,14 +108,16 @@ class GameActivity : AppCompatActivity() {
             finish()
         }
 
-        // [Ch8 뒤로 가기] 게임 도중에는 나갈 수 없다. 게임이 끝나면 대기실로.
+        // [Ch8 뒤로 가기] 살아 있으면 게임 도중에 나갈 수 없다. 게임이 끝나면 대기실로.
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                if (g?.phase == Phase.END) {
-                    AppState.exitGame()
-                    finish()
-                } else {
-                    toast(getString(R.string.game_no_back))
+                when {
+                    g?.phase == Phase.END -> {
+                        AppState.exitGame()
+                        finish()
+                    }
+                    !game.me.alive -> confirmDeadLeave(game)
+                    else -> toast(getString(R.string.game_no_back))
                 }
             }
         })
@@ -131,13 +136,24 @@ class GameActivity : AppCompatActivity() {
         pickSel = null
         useDouble = false
         bribeTarget = null
-        useSecret = false
         killMode = true
         binding.groupPickMode.check(R.id.radioKill)
+
+        binding.blackoutOverlay.root.show(false)
 
         if (game.phase != Phase.END) {
             phaseSeconds = maxOf(1, game.phase.seconds / AppState.testSpeed)
             timeLeft = phaseSeconds
+            scheduleChatter()
+        }
+        if (AppState.vibrate) vibrate(150)   // [Ch10 진동] 단계가 바뀌면 짧게 진동
+        render()
+        // 밤은 정전 연출이 끝난 뒤부터 시간을 잰다
+        if (game.phase == Phase.NIGHT) playBlackout { beginPhase(game) } else beginPhase(game)
+    }
+
+    private fun beginPhase(game: GameEngine) {
+        if (game.phase != Phase.END) {
             timer = object : CountDownTimer(phaseSeconds * 1000L, 1000L) {
                 override fun onTick(millisUntilFinished: Long) {
                     timeLeft = ((millisUntilFinished + 999) / 1000).toInt()
@@ -145,11 +161,31 @@ class GameActivity : AppCompatActivity() {
                 }
                 override fun onFinish() = advance()
             }.start()
-            scheduleChatter()
         }
-        if (AppState.vibrate) vibrate(150)   // [Ch10 진동] 단계가 바뀌면 짧게 진동
-        render()
         checkEarlyEnd()
+    }
+
+    /** 밤 시작 연출: 정전처럼 검은 화면이 깜빡이다가 "밤이 되었습니다" 문구를 보여 주고 걷힌다 */
+    private fun playBlackout(onDone: () -> Unit) {
+        val b = binding.blackoutOverlay
+        b.txtNightFall.show(false)
+        b.root.alpha = 0f
+        b.root.show(true)
+        var at = 0L
+        for ((alpha, wait) in listOf(1f to 90L, 0.1f to 70L, 1f to 120L, 0.25f to 60L, 0.9f to 80L, 0.05f to 110L, 1f to 150L)) {
+            handler.postDelayed({ b.root.alpha = alpha }, at)
+            at += wait
+        }
+        handler.postDelayed({ b.txtNightFall.show(true) }, at)
+        at += 1400L
+        for (alpha in listOf(0.7f, 0.4f, 0.15f)) {
+            handler.postDelayed({ b.root.alpha = alpha }, at)
+            at += 100L
+        }
+        handler.postDelayed({
+            b.root.show(false)
+            onDone()
+        }, at)
     }
 
     /** 현재 단계를 끝내고 다음 단계로 */
@@ -197,7 +233,6 @@ class GameActivity : AppCompatActivity() {
             Phase.VOTE -> {
                 val sel = pickSel ?: return toast(getString(R.string.toast_pick_target))
                 if (useDouble) game.useDoubleVote(me)
-                if (useSecret) game.useSecretBallot(me)
                 bribeTarget?.let { game.useBribe(me, it) }
                 game.vote(me, sel)
             }
@@ -236,6 +271,8 @@ class GameActivity : AppCompatActivity() {
         val game = g ?: return
         renderTopBar(game)
         renderPlayers(game)
+        binding.btnDeadLeave.show(!game.me.alive && game.phase != Phase.END)
+        binding.root.setBackgroundColor(color(if (game.phase == Phase.NIGHT) R.color.night_bg else R.color.nav_bg))
 
         // 탭: 마피아의 밤 → 행동/마피아 채팅, 사망자 → 진행/사망자 채팅
         val tabs: Pair<Int, Int>? = when {
@@ -286,7 +323,7 @@ class GameActivity : AppCompatActivity() {
         val vote = game.phase == Phase.VOTE || game.phase == Phase.REP_VOTE
         val warn = game.phase != Phase.END && timeLeft <= 10
 
-        binding.topBar.setBackgroundColor(color(if (night) R.color.maf_chat_bg else if (vote) R.color.vote_bar else R.color.day_bar))
+        binding.topBar.setBackgroundColor(color(if (night) R.color.night_bar else if (vote) R.color.vote_bar else R.color.day_bar))
         binding.txtPhaseEn.text = en
         binding.txtPhaseEn.setTextColor(color(if (night || vote) R.color.mag else R.color.cyan))
         binding.txtPhaseTitle.text = title
@@ -471,7 +508,6 @@ class GameActivity : AppCompatActivity() {
             item.txtDesc.text = a.desc
             val on = when (a.id) {
                 AugmentId.DOUBLE_VOTE -> useDouble
-                AugmentId.SECRET_BALLOT -> useSecret
                 AugmentId.BRIBE -> bribeTarget != null
                 else -> game.activeTonight[me]?.contains(a.id) == true
             }
@@ -485,7 +521,6 @@ class GameActivity : AppCompatActivity() {
             if (!locked) item.btnUse.setOnClickListener {
                 when {
                     a.id == AugmentId.DOUBLE_VOTE -> useDouble = !useDouble
-                    a.id == AugmentId.SECRET_BALLOT -> useSecret = !useSecret
                     a.id == AugmentId.BRIBE && bribeTarget != null -> bribeTarget = null
                     a.id == AugmentId.BRIBE -> return@setOnClickListener chooseBribeTarget(game)
                     a.id == AugmentId.TRACE_WIPE && !on -> return@setOnClickListener chooseWipeHouse(game)
@@ -708,13 +743,34 @@ class GameActivity : AppCompatActivity() {
         if (e.bribeUsed) parts += getString(R.string.result_bribe)
         if (e.out == game.meIndex) parts += getString(R.string.result_me_out)
         r.txtTally.text = parts.joinToString(" · ")
-        // 투표 기록 공개 (무기명 투표용지를 쓴 표는 이름 없이)
-        val lines = e.ballots.map { (v, t) ->
-            getString(R.string.ballot_line, game.seats[v].nick, if (t == null) getString(R.string.game_abstain) else game.seats[t].nick)
-        }.toMutableList()
-        if (e.secretCount > 0) lines += getString(R.string.ballot_secret, e.secretCount)
-        r.txtBallots.text = lines.joinToString("\n")
         r.btnNext.setText(if (game.winner != null) R.string.result_see_end else R.string.result_to_night)
+    }
+
+    private fun grantReward(game: GameEngine, winner: Team) =
+        AppState.lastReward ?: AppState.recordGame(game.me.team == winner, game.me.team, game.me.alive).also {
+            AppState.lastReward = it
+            AccountStore.saveState(this)
+            AccountStore.setInGame(this, false)   // 끝까지 마쳤으니 탈주 아님
+        }
+
+    /** 사망 후 나가기: 남은 판을 끝까지 진행해 전적 · 경험치를 반영하고 로비로 */
+    private fun confirmDeadLeave(game: GameEngine) {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.dead_leave_title)
+            .setMessage(R.string.dead_leave_message)
+            .setPositiveButton(R.string.leave_ok) { _, _ ->
+                timer?.cancel()
+                handler.removeCallbacksAndMessages(null)
+                game.playToEnd()
+                val reward = game.winner?.let { grantReward(game, it) }
+                if (reward != null) {
+                    toast(getString(if (reward.win) R.string.dead_leave_win else R.string.dead_leave_lose, reward.exp))
+                }
+                AppState.leaveRoom()
+                finish()
+            }
+            .setNegativeButton(R.string.dialog_cancel, null)
+            .show()
     }
 
     private fun renderEnd(game: GameEngine) {
@@ -726,6 +782,18 @@ class GameActivity : AppCompatActivity() {
         e.txtWin.setText(if (w == Team.CITIZEN) R.string.result_citizen_win else R.string.result_mafia_win)
         e.txtWin.setShadowLayer(22f, 0f, 0f, c)
         e.txtMyResult.setText(if (game.me.team == w) R.string.end_you_win else R.string.end_you_lose)
+
+        // 경험치 · 레벨업 보상 — 판이 끝날 때 한 번만 지급하고 기기에 저장
+        val reward = grantReward(game, w)
+        e.txtRewardExp.text = getString(R.string.end_reward_exp, reward.exp)
+        e.txtRewardDetail.text = getString(
+            R.string.end_reward_detail, LevelRules.EXP_PLAY,
+            if (reward.win) LevelRules.EXP_WIN else 0, if (reward.survived) LevelRules.EXP_SURVIVE else 0
+        )
+        val r = reward.result
+        e.txtRewardLevel.text = if (r.levelsGained > 0) getString(R.string.end_level_up, r.level, r.coins)
+        else getString(R.string.end_level_now, r.level, LevelRules.expToNext(r.level) - r.exp)
+        e.txtRewardLevel.setTextColor(color(if (r.levelsGained > 0) R.color.amber else R.color.sub))
 
         e.roleList.removeAllViews()
         game.seats.forEachIndexed { i, s ->

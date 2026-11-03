@@ -33,7 +33,6 @@ class GameSimulationTest {
                 Augment("door_cctv", "현관 CCTV", Grade.COMMON, Augment.Uses.PERSIST, Augment.Timing.PASSIVE, 5, false, "", null),
                 Augment("home_alarm", "방범 알람", Grade.COMMON, Augment.Uses.ONCE, Augment.Timing.NIGHT, 5, false, "", null),
                 Augment("privacy_curtain", "위장 커튼", Grade.COMMON, Augment.Uses.ONCE, Augment.Timing.NIGHT, 5, false, "", null),
-                Augment("secret_ballot", "무기명 투표용지", Grade.COMMON, Augment.Uses.ONCE, Augment.Timing.VOTE, 0, false, "", null),
                 Augment("lucky_chip", "행운의 칩", Grade.COMMON, Augment.Uses.PERSIST, Augment.Timing.PASSIVE, 0, false, "", null),
                 Augment("jammer_mine", "재머 지뢰", Grade.RARE, Augment.Uses.ONCE, Augment.Timing.NIGHT, 1, false, "", null),
                 Augment("firewall", "방화벽", Grade.RARE, Augment.Uses.ONCE, Augment.Timing.NIGHT, 3, false, "", null),

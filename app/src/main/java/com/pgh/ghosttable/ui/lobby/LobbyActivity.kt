@@ -14,9 +14,11 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.widget.doAfterTextChanged
 import com.pgh.ghosttable.R
+import com.pgh.ghosttable.data.AccountStore
 import com.pgh.ghosttable.data.AppState
 import com.pgh.ghosttable.data.GachaItem
 import com.pgh.ghosttable.data.GameData
+import com.pgh.ghosttable.data.LevelRules
 import com.pgh.ghosttable.data.Gender
 import com.pgh.ghosttable.data.Grade
 import com.pgh.ghosttable.data.RoomInfo
@@ -36,6 +38,7 @@ import com.pgh.ghosttable.ui.common.sdImage
 import com.pgh.ghosttable.ui.common.show
 import com.pgh.ghosttable.ui.common.toast
 import com.pgh.ghosttable.ui.room.WaitingRoomActivity
+import com.pgh.ghosttable.ui.title.TitleActivity
 import kotlin.math.abs
 
 /** 03 홈 · 04 게임방 · 05 뽑기 */
@@ -52,12 +55,18 @@ class LobbyActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // 앱이 종료됐다가 이 화면으로 복원되면 AppState 가 비어 있다 → 저장된 기록을 다시 읽는다
+        if (AppState.nick.isBlank()) AccountStore.restore(this)
         enableEdgeToEdge()
         binding = ActivityLobbyBinding.inflate(layoutInflater)
         setContentView(binding.root)
         binding.root.applySystemBarPadding()
 
-        settings = SettingsSheet(binding.settingsSheet)
+        // 계정을 초기화하거나 로그아웃하면 타이틀로 돌아간다
+        settings = SettingsSheet(binding.settingsSheet) {
+            startActivity(Intent(this, TitleActivity::class.java))
+            finish()
+        }
         binding.btnSettings.setOnClickListener { settings.open() }
 
         // 하단 탭
@@ -88,6 +97,15 @@ class LobbyActivity : AppCompatActivity() {
         })
 
         showPage(0)
+        blockedByPenalty()   // 탈주 패널티 중이면 들어오자마자 알려 준다
+    }
+
+    /** 탈주 패널티 중이면 남은 시간을 알려 주고 true */
+    private fun blockedByPenalty(): Boolean {
+        val left = (AccountStore.banLeftMillis(this) + 999) / 1000
+        if (left <= 0) return false
+        toast(getString(R.string.toast_penalty, (left / 60).toInt(), (left % 60).toInt()))
+        return true
     }
 
     override fun onResume() {
@@ -191,6 +209,7 @@ class LobbyActivity : AppCompatActivity() {
             row.btnEquip.setText(if (on) R.string.wardrobe_unequip else R.string.wardrobe_equip)
             row.btnEquip.setOnClickListener {
                 AppState.toggleEquip(item)
+                AccountStore.saveState(this)
                 renderWardrobe()
                 refreshProfile()
             }
@@ -211,6 +230,14 @@ class LobbyActivity : AppCompatActivity() {
         binding.txtNick.text = AppState.shownNick
         binding.txtCoins.text = "%,d".format(AppState.coins)
         binding.txtChips.text = AppState.chips.toString()
+
+        // 레벨 · 경험치 (LevelRules)
+        val pr = AppState.progress
+        val need = LevelRules.expToNext(pr.level)
+        val maxed = pr.level >= LevelRules.MAX_LEVEL
+        binding.txtLevel.text = getString(R.string.level, pr.level)
+        binding.progressExp.max = need
+        binding.progressExp.progress = if (maxed) need else pr.exp
         binding.imgAvatar.setImageResource(sdImage(AppState.gender))
         binding.imgAvatar.setBackgroundResource(if (male) R.drawable.bg_avatar_male else R.drawable.bg_avatar_female)
 
@@ -218,6 +245,15 @@ class LobbyActivity : AppCompatActivity() {
         h.txtNick.text = AppState.shownNick
         h.imgCharacter.setImageResource(fullImage(AppState.gender))
         h.glow.setBackgroundResource(if (male) R.drawable.glow_mag else R.drawable.glow_cyan)
+        h.txtExp.text = if (maxed) getString(R.string.exp_max) else getString(R.string.home_exp_value, pr.exp, need)
+
+        // 전적: 승 · 패 · 승률 · 진영별 승
+        val games = pr.wins + pr.losses
+        h.txtStatWins.text = pr.wins.toString()
+        h.txtStatLosses.text = pr.losses.toString()
+        h.txtStatRate.text = getString(R.string.stat_rate_value, if (games == 0) 0 else pr.wins * 100 / games)
+        h.txtStatTeam.text = getString(R.string.stat_team_value, pr.citizenWins, pr.mafiaWins)
+
         // 옷장에서 장착한 칭호 · 의상
         val title = AppState.equipped[WardrobeSlot.TITLE]
         h.txtTitleBadge.show(title != null)
@@ -231,9 +267,9 @@ class LobbyActivity : AppCompatActivity() {
 
     private fun setupRooms() {
         val r = binding.pageRooms
-        r.btnQuick.setOnClickListener { handleJoin(AppState.quickJoin()) }
-        r.btnCreate.setOnClickListener { openCreateSheet() }
-        r.btnCode.setOnClickListener { openCodeSheet() }
+        r.btnQuick.setOnClickListener { if (!blockedByPenalty()) handleJoin(AppState.quickJoin()) }
+        r.btnCreate.setOnClickListener { if (!blockedByPenalty()) openCreateSheet() }
+        r.btnCode.setOnClickListener { if (!blockedByPenalty()) openCodeSheet() }
         r.chipAll.setOnClickListener { setFilter(0) }
         r.chipWaiting.setOnClickListener { setFilter(1) }
         r.chipPublic.setOnClickListener { setFilter(2) }
@@ -262,7 +298,7 @@ class LobbyActivity : AppCompatActivity() {
             // [Ch6 뷰 바인딩 이름 규칙] item_room.xml → ItemRoomBinding
             val item = ItemRoomBinding.inflate(layoutInflater, r.roomList, false)
             bindRoom(item, room)
-            item.root.setOnClickListener { handleJoin(AppState.joinRoom(room)) }
+            item.root.setOnClickListener { if (!blockedByPenalty()) handleJoin(AppState.joinRoom(room)) }
             r.roomList.addView(item.root)
         }
     }
@@ -392,6 +428,7 @@ class LobbyActivity : AppCompatActivity() {
             return
         }
         lastPullTen = ten
+        AccountStore.saveState(this)
         refreshProfile()
 
         val p = binding.pullOverlay

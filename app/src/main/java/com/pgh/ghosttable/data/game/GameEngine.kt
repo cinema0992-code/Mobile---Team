@@ -51,7 +51,6 @@ class GameEngine(initialSeats: List<Seat>, val meIndex: Int, seed: Long = System
     val votes = mutableMapOf<Int, Int?>()     // 값이 null 이면 기권
     val doubleVoters = mutableSetOf<Int>()
     val bribes = mutableMapOf<Int, Int>()
-    val secretVoters = mutableSetOf<Int>()     // 무기명 투표용지 사용
 
     // 공지 · 채팅
     val publicMsgs = mutableListOf<Msg>()
@@ -141,10 +140,15 @@ class GameEngine(initialSeats: List<Seat>, val meIndex: Int, seed: Long = System
                 aliveList().forEach { offers[it] = rollOffers(it) }
             }
             Phase.DAY -> bots.prepareDayClaims()
-            Phase.VOTE -> { votes.clear(); doubleVoters.clear(); bribes.clear(); secretVoters.clear() }
+            Phase.VOTE -> { votes.clear(); doubleVoters.clear(); bribes.clear() }
             else -> {}
         }
         publicMsgs += Msg(-1, notice = Notice.PhaseStart(p, day))
+    }
+
+    /** 사망한 플레이어가 나갈 때: 남은 판을 AI 결정으로 끝까지 진행해 승패를 정한다 */
+    fun playToEnd() {
+        while (phase != Phase.END) endPhase()
     }
 
     /** 현재 단계를 마무리하고 다음 단계로 넘어간다. @return 새 단계 */
@@ -420,13 +424,6 @@ class GameEngine(initialSeats: List<Seat>, val meIndex: Int, seed: Long = System
         }
     }
 
-    fun useSecretBallot(i: Int) {
-        if (phase == Phase.VOTE && AugmentId.SECRET_BALLOT in ownedOf(i) && i !in secretVoters) {
-            owned[i]?.remove(AugmentId.SECRET_BALLOT)
-            secretVoters += i
-        }
-    }
-
     fun useBribe(i: Int, target: Int) {
         if (phase == Phase.VOTE && AugmentId.BRIBE in ownedOf(i) && alive(target) && i !in bribes) {
             owned[i]?.remove(AugmentId.BRIBE)
@@ -459,10 +456,8 @@ class GameEngine(initialSeats: List<Seat>, val meIndex: Int, seed: Long = System
         } else {
             publicMsgs += Msg(-1, notice = Notice.NoEjection)
         }
-        // 투표 기록 공개 — 무기명 투표용지를 쓴 사람은 이름 없이 표 수만
-        val ballots = votes.filter { (v, _) -> alive(v) || v == out }.filter { (v, _) -> v !in secretVoters }.toList()
-        val secretCount = votes.count { (v, t) -> v in secretVoters && t != null }
-        lastEject = EjectResult(out, tally, abstain, robot, bribeUsed, ballots, secretCount)
+        // 투표는 익명: 누가 누구에게 투표했는지는 남기지 않고 득표수만 공개한다
+        lastEject = EjectResult(out, tally, abstain, robot, bribeUsed)
         bots.learnFromEject(out, robot)
         checkWinner()
     }

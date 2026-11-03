@@ -87,7 +87,5 @@ data class EjectResult(
     val tally: List<Int>,
     val abstain: Int,
     val robot: Boolean,
-    val bribeUsed: Boolean,
-    val ballots: List<Pair<Int, Int?>> = emptyList(),   // 투표 기록 (투표한 사람, 대상) — 무기명 투표용지 사용자는 빠짐
-    val secretCount: Int = 0                             // 무기명으로 던져진 표 수
+    val bribeUsed: Boolean
 )

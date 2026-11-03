@@ -5,12 +5,12 @@ import android.content.res.ColorStateList
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.view.View
 import android.view.animation.AnimationUtils
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import com.pgh.ghosttable.R
+import com.pgh.ghosttable.data.AccountStore
 import com.pgh.ghosttable.data.AppState
 import com.pgh.ghosttable.data.GameData
 import com.pgh.ghosttable.data.RolePhase
@@ -19,7 +19,6 @@ import com.pgh.ghosttable.databinding.ActivityRoleBinding
 import com.pgh.ghosttable.databinding.ItemTeammateBinding
 import com.pgh.ghosttable.ui.common.applySystemBarPadding
 import com.pgh.ghosttable.ui.common.color
-import com.pgh.ghosttable.ui.common.fullImage
 import com.pgh.ghosttable.ui.common.loadAugments
 import com.pgh.ghosttable.ui.common.show
 import com.pgh.ghosttable.ui.game.GameActivity
@@ -31,6 +30,7 @@ class RoleActivity : AppCompatActivity() {
     private val handler = Handler(Looper.getMainLooper())
 
     private val session get() = AppState.role
+    private var teamRevealed = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -39,14 +39,12 @@ class RoleActivity : AppCompatActivity() {
         setContentView(binding.root)
         binding.root.applySystemBarPadding()
 
-        binding.phaseTeam.setOnClickListener { setPhase(RolePhase.JOB) }
+        if (session != null) AccountStore.setInGame(this, true)   // 이제부터 앱을 끄면 탈주
+
+        // 연출이 끝나 직업 이름이 나온 뒤에만 넘어갈 수 있다
+        binding.phaseTeam.setOnClickListener { if (teamRevealed) setPhase(RolePhase.JOB) }
         binding.btnConfirm.setOnClickListener {
             AppState.role = session?.copy(phase = RolePhase.WAIT, confirmed = 1)
-            render()
-        }
-        binding.btnEnterGame.setOnClickListener { enterGame() }
-        binding.btnReassign.setOnClickListener {
-            AppState.startRole()
             render()
         }
 
@@ -102,8 +100,7 @@ class RoleActivity : AppCompatActivity() {
         val me = rs.me
         val accent = color(if (me.isMafia) R.color.mag else R.color.cyan)
         binding.teamGlow.setBackgroundResource(if (me.isMafia) R.drawable.glow_mag else R.drawable.glow_cyan)
-        binding.imgTeamCharacter.setImageResource(fullImage(me.player.gender))
-        binding.imgTeamCharacter.alpha = if (me.isMafia) 0.9f else 1f
+        binding.imgRoleIcon.setImageResource(GameData.jobOf(me).icon)
 
         val (en, title, desc) = when {
             !me.isMafia -> Triple(R.string.role_citizen_en, R.string.role_citizen, R.string.role_citizen_desc)
@@ -116,7 +113,30 @@ class RoleActivity : AppCompatActivity() {
         binding.txtTeam.setShadowLayer(24f, 0f, 0f, accent)
         binding.txtTeamDesc.setText(desc)
         binding.txtTapEn.setTextColor(accent)
-        binding.txtTap.startAnimation(AnimationUtils.loadAnimation(this, R.anim.blink))
+        binding.txtRevealJob.text = me.jobName
+        binding.txtRevealJob.setShadowLayer(20f, 0f, 0f, accent)
+        playTeamReveal()
+    }
+
+    /** 아이콘만 먼저 보여 주고 → 살짝 아래로 내려간 뒤 → 직업 이름 · 진영 설명이 나타난다 */
+    private fun playTeamReveal() {
+        val icon = binding.imgRoleIcon
+        val texts = listOf(binding.txtRevealJob, binding.teamTextBlock, binding.teamTapBlock)
+        teamRevealed = false
+        texts.forEach { it.alpha = 0f }
+        icon.alpha = 0f
+        icon.translationY = 0f
+        icon.scaleX = 0.8f
+        icon.scaleY = 0.8f
+        icon.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(400)
+        handler.postDelayed({
+            icon.animate().translationY(resources.getDimension(R.dimen.role_icon_drop)).setDuration(350)
+        }, 1300)
+        handler.postDelayed({
+            texts.forEach { it.animate().alpha(1f).setDuration(350) }
+            binding.txtTap.startAnimation(AnimationUtils.loadAnimation(this, R.anim.blink))
+            teamRevealed = true
+        }, 1700)
     }
 
     // ③ 직업 카드
@@ -130,8 +150,7 @@ class RoleActivity : AppCompatActivity() {
         binding.txtCardLabel.setTextColor(accent)
         binding.roleCard.setBackgroundResource(if (maf) R.drawable.bg_role_card_mafia else R.drawable.bg_role_card)
         binding.cardTop.setBackgroundColor(color(if (maf) R.color.role_mafia_bg else R.color.role_citizen_bg))
-        binding.txtMark.text = job.mark
-        binding.txtMark.setTextColor(accent)
+        binding.imgJobIcon.setImageResource(job.icon)
         binding.txtTeamTag.setText(if (maf) R.string.role_team_mafia else R.string.role_team_citizen)
         binding.txtTeamTag.backgroundTintList = ColorStateList.valueOf(accent)
         binding.txtJob.text = me.jobName
@@ -156,7 +175,7 @@ class RoleActivity : AppCompatActivity() {
         }
     }
 
-    // ④ 다른 플레이어 확인 대기 (0.26초마다 1명씩 확인한 것처럼)
+    // ④ 다른 플레이어 확인 대기 (0.26초마다 1명씩 확인한 것처럼). 전원이 확인하면 자동으로 게임 시작
     private fun renderWait(rs: RoleSession) {
         val total = rs.seats.size
         val done = rs.confirmed >= total
@@ -165,8 +184,9 @@ class RoleActivity : AppCompatActivity() {
         binding.progressWait.max = total
         binding.progressWait.progress = rs.confirmed
         binding.txtWaitCount.text = getString(R.string.role_progress, rs.confirmed, total)
-        binding.waitButtons.visibility = if (done) View.VISIBLE else View.INVISIBLE
-        if (!done) handler.postDelayed({
+        if (done) {
+            handler.postDelayed({ enterGame() }, 900)
+        } else handler.postDelayed({
             AppState.role = session?.let { it.copy(confirmed = it.confirmed + 1) }
             render()
         }, 260)

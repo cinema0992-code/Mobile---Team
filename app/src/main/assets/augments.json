@@ -4,7 +4,6 @@
   { "id": "door_cctv",       "name": "현관 CCTV",       "grade": "COMMON",  "job": null, "uses": "PERSIST", "timing": "PASSIVE", "stage": 5, "announce": false, "desc": "내 집 방문자의 수를 안다 (신원은 모름)" },
   { "id": "home_alarm",      "name": "방범 알람",       "grade": "COMMON",  "job": null, "uses": "ONCE",    "timing": "NIGHT",   "stage": 5, "announce": false, "desc": "방문자가 오면 아침 공지 전에 바로 알림 (방문자 수 포함)" },
   { "id": "privacy_curtain", "name": "위장 커튼",       "grade": "COMMON",  "job": null, "uses": "ONCE",    "timing": "NIGHT",   "stage": 5, "announce": false, "desc": "그 밤 내 집에 남는 방문 기록 삭제" },
-  { "id": "secret_ballot",   "name": "무기명 투표용지", "grade": "COMMON",  "job": null, "uses": "ONCE",    "timing": "VOTE",    "stage": 0, "announce": false, "desc": "투표 기록에 내 이름이 남지 않음 (개표 때만 합산)" },
   { "id": "lucky_chip",      "name": "행운의 칩",       "grade": "COMMON",  "job": null, "uses": "PERSIST", "timing": "PASSIVE", "stage": 0, "announce": false, "desc": "증강 3택1에서 희귀 등급 확률 소폭 상승 (30% → 40%)" },
   { "id": "jammer_mine",     "name": "재머 지뢰",       "grade": "RARE",    "job": null, "uses": "ONCE",    "timing": "NIGHT",   "stage": 1, "announce": false, "desc": "밤에 내 집에 접근한 첫 1인 무력화" },
   { "id": "firewall",        "name": "방화벽",          "grade": "RARE",    "job": null, "uses": "ONCE",    "timing": "NIGHT",   "stage": 3, "announce": false, "desc": "그 밤 공격 1회 무효" },

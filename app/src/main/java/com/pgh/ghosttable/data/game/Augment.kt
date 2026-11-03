@@ -27,7 +27,6 @@ object AugmentId {
     const val CCTV = "door_cctv"
     const val ALARM = "home_alarm"
     const val CURTAIN = "privacy_curtain"
-    const val SECRET_BALLOT = "secret_ballot"
     const val LUCKY_CHIP = "lucky_chip"
     // 범용 희귀 · 특별
     const val JAMMER_MINE = "jammer_mine"

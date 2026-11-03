@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 밤 시작 연출 — 검은 화면이 깜빡이다가 문구를 보여 준다 (GameActivity.playBlackout) -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@android:color/black"
+    android:clickable="true"
+    android:focusable="true">
+
+    <TextView
+        android:id="@+id/txtNightFall"
+        style="@style/Text.Title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:shadowColor="@color/mag"
+        android:shadowRadius="24"
+        android:text="@string/night_fall"
+        android:textSize="26sp"
+        android:visibility="gone" />
+</FrameLayout>

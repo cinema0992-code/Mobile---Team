@@ -134,16 +134,6 @@
                 android:textColor="@color/muted"
                 android:textSize="9sp" />
 
-            <LinearLayout style="@style/LobbyChatLine">
-                <TextView style="@style/LobbyChatLine.Name" android:text="@string/room_chat_1_name" />
-                <TextView style="@style/LobbyChatLine.Text" android:text="@string/room_chat_1" />
-            </LinearLayout>
-
-            <LinearLayout style="@style/LobbyChatLine">
-                <TextView style="@style/LobbyChatLine.Name" android:text="@string/room_chat_2_name" />
-                <TextView style="@style/LobbyChatLine.Text" android:text="@string/room_chat_2" />
-            </LinearLayout>
-
             <TextView
                 android:id="@+id/txtJoined"
                 style="@style/Text.Body"

@@ -37,7 +37,8 @@ data class WaitRoom(
     val name: String,
     val capacity: Int,
     val hostIndex: Int,          // players 는 들어온 순서, 그중 방장의 위치
-    val players: List<Player>
+    val players: List<Player>,
+    val locked: Boolean = false  // 비밀방: 목록에 코드가 안 보이고 코드로만 입장
 ) {
     val isHost get() = players.getOrNull(hostIndex)?.kind == Kind.ME
 

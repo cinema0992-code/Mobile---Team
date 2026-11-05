@@ -135,13 +135,15 @@
     <string name="gacha_pull_one_cost">100</string>
     <string name="gacha_pull_ten">10회 뽑기</string>
     <string name="gacha_pull_ten_cost">900 · 희귀 1개 확정</string>
+    <string name="gacha_pull_one_chip">칩 1</string>
+    <string name="gacha_pull_ten_chip">칩 10 · 희귀 1개 확정</string>
     <string name="gacha_decoding">DECODING…</string>
     <string name="gacha_skip">건너뛰기</string>
     <string name="gacha_result_en">RESULT</string>
     <string name="gacha_result">뽑기 결과</string>
     <string name="gacha_again_one">1회 더</string>
     <string name="gacha_again_ten">10회 더</string>
-    <string name="toast_no_coins">코인이 부족합니다.</string>
+    <string name="toast_no_coins">칩과 코인이 부족합니다.</string>
     <string name="rates_common">일반 — 이모트·SD 모션</string>
     <string name="rates_rare">희귀 — 신분증 스킨·칭호</string>
     <string name="rates_special">특별 — 한정 의상</string>
@@ -153,6 +155,11 @@
     <!-- 04-1 대기실 -->
     <string name="room_leave">← 나가기</string>
     <string name="room_code">CODE %1$s</string>
+    <string name="room_code_private">CODE %1$s · 비밀방</string>
+    <string name="toast_room_locked">비밀방은 방 코드로만 입장할 수 있습니다.</string>
+    <string name="exit_title">게임을 종료할까요?</string>
+    <string name="exit_message">고스트 테이블을 종료합니다.</string>
+    <string name="exit_ok">종료</string>
     <string name="room_fill_ai">빈자리 AI로 채우기</string>
     <string name="room_clear_ai">AI 비우기</string>
     <string name="room_ai_hint">빈 칸을 누르면 AI가 1명씩 들어옵니다. 다른 사람 칸을 누르면 정보 보기 · 퇴장시키기 메뉴가 열립니다. AI 표시는 대기실에서만 보이고, 게임이 시작되면 무작위 닉네임 속에 섞입니다.</string>

@@ -5,6 +5,7 @@ import androidx.appcompat.app.AlertDialog
 import com.pgh.ghosttable.R
 import com.pgh.ghosttable.data.AccountStore
 import com.pgh.ghosttable.data.AppState
+import com.pgh.ghosttable.data.SettingsStore
 import com.pgh.ghosttable.data.Team
 import com.pgh.ghosttable.databinding.SheetSettingsBinding
 
@@ -18,6 +19,7 @@ class SettingsSheet(private val b: SheetSettingsBinding, private val onSignedOut
     val isOpen get() = b.root.visibility == android.view.View.VISIBLE
 
     init {
+        SettingsStore.load(b.root.context)       // 저장된 설정 불러오기 (타이틀 · 로비가 처음 열릴 때)
         b.root.setOnClickListener { close() }   // 어두운 바깥을 누르면 닫힘
         b.btnClose.setOnClickListener { close() }
         b.btnResetAccount.setOnClickListener { confirmReset() }
@@ -105,5 +107,9 @@ class SettingsSheet(private val b: SheetSettingsBinding, private val onSignedOut
             .show()
     }
 
-    fun close() = b.root.show(false)
+    /** 닫을 때 설정을 저장한다 */
+    fun close() {
+        SettingsStore.save(b.root.context)
+        b.root.show(false)
+    }
 }

@@ -235,6 +235,7 @@
                     android:backgroundTint="@color/amber" />
 
                 <TextView
+                    android:id="@+id/txtPullOneCost"
                     style="@style/PullButton.Cost"
                     android:text="@string/gacha_pull_one_cost"
                     android:textColor="@color/amber" />
@@ -261,6 +262,7 @@
                     android:backgroundTint="@color/on_mag" />
 
                 <TextView
+                    android:id="@+id/txtPullTenCost"
                     style="@style/PullButton.Cost"
                     android:text="@string/gacha_pull_ten_cost"
                     android:textColor="@color/on_mag" />

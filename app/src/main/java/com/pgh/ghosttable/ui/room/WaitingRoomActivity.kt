@@ -168,7 +168,7 @@ class WaitingRoomActivity : AppCompatActivity() {
         val enough = count >= Rules.MIN_PLAYERS
 
         binding.txtRoomName.text = room.name
-        binding.txtRoomCode.text = getString(R.string.room_code, room.code)
+        binding.txtRoomCode.text = getString(if (room.locked) R.string.room_code_private else R.string.room_code, room.code)
         binding.txtCount.text = getString(R.string.room_people, count, room.capacity)
         binding.txtCount.setTextColor(color(if (enough) R.color.cyan else R.color.amber))
         binding.hostTools.show(room.isHost)

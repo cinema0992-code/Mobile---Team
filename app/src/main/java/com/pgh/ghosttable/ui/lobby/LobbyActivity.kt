@@ -91,13 +91,23 @@ class LobbyActivity : AppCompatActivity() {
                     binding.wardrobeSheet.root.isShown -> binding.wardrobeSheet.root.show(false)
                     binding.pullOverlay.root.isShown -> closePull()
                     page != 0 -> showPage(0)
-                    else -> finish()
+                    else -> confirmExit()
                 }
             }
         })
 
         showPage(0)
         blockedByPenalty()   // 탈주 패널티 중이면 들어오자마자 알려 준다
+    }
+
+    /** [Ch10 AlertDialog] 홈에서 뒤로 가기 → 앱 종료 확인 */
+    private fun confirmExit() {
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle(R.string.exit_title)
+            .setMessage(R.string.exit_message)
+            .setPositiveButton(R.string.exit_ok) { _, _ -> finish() }
+            .setNegativeButton(R.string.dialog_cancel, null)
+            .show()
     }
 
     /** 탈주 패널티 중이면 남은 시간을 알려 주고 true */
@@ -298,13 +308,23 @@ class LobbyActivity : AppCompatActivity() {
             // [Ch6 뷰 바인딩 이름 규칙] item_room.xml → ItemRoomBinding
             val item = ItemRoomBinding.inflate(layoutInflater, r.roomList, false)
             bindRoom(item, room)
-            item.root.setOnClickListener { if (!blockedByPenalty()) handleJoin(AppState.joinRoom(room)) }
+            item.root.setOnClickListener {
+                when {
+                    blockedByPenalty() -> {}
+                    room.locked -> {             // 비밀방은 목록에서 바로 못 들어가고 코드로만
+                        toast(getString(R.string.toast_room_locked))
+                        openCodeSheet()
+                    }
+                    else -> handleJoin(AppState.joinRoom(room))
+                }
+            }
             r.roomList.addView(item.root)
         }
     }
 
     private fun bindRoom(item: ItemRoomBinding, room: RoomInfo) {
         item.txtCode.text = getString(R.string.room_code_tag, room.code)
+        item.txtCode.show(!room.locked)          // 비밀방 코드는 목록에 보이지 않는다
         item.txtLocked.show(room.locked)
         item.txtName.text = room.name
         item.txtPeople.text = getString(R.string.room_people, room.count, room.capacity)
@@ -359,7 +379,7 @@ class LobbyActivity : AppCompatActivity() {
             s.txtCapacity.text = capacity.toString()
         }
         s.btnCreate.setOnClickListener {
-            AppState.createRoom(s.editName.text.toString(), capacity)
+            AppState.createRoom(s.editName.text.toString(), capacity, s.groupPrivacy.checkedRadioButtonId == R.id.radioPrivate)
             openWaitingRoom()
         }
     }
@@ -419,6 +439,9 @@ class LobbyActivity : AppCompatActivity() {
     private fun refreshPity() {
         binding.pageGacha.txtPity.text = getString(R.string.gacha_pity, AppState.pity)
         binding.pageGacha.progressPity.progress = 80 - AppState.pity
+        // 칩이 있으면 칩으로 뽑는다고 표시
+        binding.pageGacha.txtPullOneCost.setText(if (AppState.pullsWithChips(false)) R.string.gacha_pull_one_chip else R.string.gacha_pull_one_cost)
+        binding.pageGacha.txtPullTenCost.setText(if (AppState.pullsWithChips(true)) R.string.gacha_pull_ten_chip else R.string.gacha_pull_ten_cost)
     }
 
     private fun doPull(ten: Boolean) {

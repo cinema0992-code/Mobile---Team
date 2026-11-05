@@ -78,7 +78,7 @@ object AppState {
         if (r.playing) return JoinResult.PLAYING
         if (r.count >= r.capacity) return JoinResult.FULL
         val players = GameData.others.take(r.count).map { Player(it.first, it.second, Kind.HUMAN) } + me()
-        room = WaitRoom(r.code, r.name, r.capacity, hostIndex = 0, players = players)
+        room = WaitRoom(r.code, r.name, r.capacity, hostIndex = 0, players = players, locked = r.locked)
         ready = false
         return JoinResult.OK
     }
@@ -94,8 +94,8 @@ object AppState {
         return joinRoom(r)
     }
 
-    fun createRoom(name: String, capacity: Int) {
-        room = WaitRoom(Rules.randomCode(), name.ifBlank { "새 게임방" }, capacity, hostIndex = 0, players = listOf(me()))
+    fun createRoom(name: String, capacity: Int, locked: Boolean) {
+        room = WaitRoom(Rules.randomCode(), name.ifBlank { "새 게임방" }, capacity, hostIndex = 0, players = listOf(me()), locked = locked)
         ready = false
     }
 
@@ -171,10 +171,14 @@ object AppState {
     }
 
     // ===== 뽑기 =====
-    /** @return 뽑은 아이템 목록, 코인이 부족하면 null */
+    /** 칩 1개 = 뽑기 1회. 칩이 충분하면 칩을 먼저 쓰고, 아니면 코인 */
+    fun pullsWithChips(ten: Boolean) = chips >= (if (ten) 10 else 1)
+
+    /** @return 뽑은 아이템 목록, 칩 · 코인이 모두 부족하면 null */
     fun pull(ten: Boolean): List<GachaItem>? {
+        val useChips = pullsWithChips(ten)
         val cost = if (ten) 900 else 100
-        if (coins < cost) return null
+        if (!useChips && coins < cost) return null
         val items = mutableListOf<GachaItem>()
         var p = pity
         repeat(if (ten) 10 else 1) { i ->
@@ -184,7 +188,11 @@ object AppState {
             if (item.grade == Grade.SPECIAL) p = 80
             items += item
         }
-        coins -= cost
+        if (useChips) {
+            chips -= if (ten) 10 else 1
+        } else {
+            coins -= cost
+        }
         pity = p
         inventory += items      // 옷장에 넣는다
         return items

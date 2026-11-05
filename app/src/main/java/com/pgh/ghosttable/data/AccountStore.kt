@@ -23,6 +23,7 @@ object AccountStore {
     private const val KEY_MAFIA_WINS = "mafia_wins"
     private const val KEY_COINS = "coins"
     private const val KEY_PITY = "pity"
+    private const val KEY_CHIPS = "chips"
     private const val KEY_INVENTORY = "inventory"
     private const val KEY_EQUIPPED = "equipped"
     private const val KEY_IN_GAME = "in_game"
@@ -125,6 +126,7 @@ object AccountStore {
         )
         AppState.coins = p.getInt(KEY_COINS, START_COINS)
         AppState.pity = p.getInt(KEY_PITY, START_PITY)
+        AppState.chips = p.getInt(KEY_CHIPS, 0)
         AppState.inventory.clear()
         AppState.inventory += readItems(p, KEY_INVENTORY)
         AppState.equipped.clear()
@@ -144,6 +146,7 @@ object AccountStore {
             .putInt(KEY_MAFIA_WINS, pr.mafiaWins)
             .putInt(KEY_COINS, AppState.coins)
             .putInt(KEY_PITY, AppState.pity)
+            .putInt(KEY_CHIPS, AppState.chips)
             .putString(KEY_INVENTORY, writeItems(AppState.inventory))
             .putString(KEY_EQUIPPED, writeItems(AppState.equipped.values))
             .apply()

@@ -67,7 +67,7 @@ class TitleActivity : AppCompatActivity() {
         val s = binding.loginSheet
         s.btnClose.setOnClickListener { closeLogin() }
         s.btnGuest.setOnClickListener { login() }
-        s.btnGoogle.setOnClickListener { login() }   // Google 로그인은 Firebase 연동 때 구현
+        s.btnGoogle.setOnClickListener { login() }   // Google 로그인은 Firebase 연동 때 구현 (그때까지 버튼 숨김)
 
         s.cardMale.setOnClickListener { selectGender(Gender.MALE) }
         s.cardFemale.setOnClickListener { selectGender(Gender.FEMALE) }

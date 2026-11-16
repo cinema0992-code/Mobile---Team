@@ -198,12 +198,17 @@
     <string name="tag_host">HOST</string>
     <string name="tag_you">YOU</string>
     <string name="tag_ready">READY</string>
+    <string name="tag_wait">WAIT</string>
     <string name="tag_team">TEAM</string>
     <string name="toast_need_players">6명 이상이어야 시작할 수 있어요. 빈자리를 AI로 채워보세요. (%1$d/6)</string>
     <string name="toast_waiting_more">방장이 %1$d명을 더 기다리고 있어요.</string>
     <string name="toast_no_empty">빈자리가 없습니다.</string>
     <string name="toast_ai_joined">AI %1$d명이 입장했습니다.</string>
     <string name="toast_host_started">방장이 게임을 시작했습니다.</string>
+    <string name="toast_server_error">서버와 통신하지 못했습니다. 잠시 후 다시 시도해주세요.</string>
+    <string name="toast_room_kicked">방에서 나오게 되었습니다. (퇴장 또는 연결 끊김)</string>
+    <string name="toast_room_closed">방이 사라졌습니다.</string>
+    <string name="room_in_game">방장이 게임을 진행 중입니다</string>
 
     <!-- 06 역할 배정 -->
     <string name="role_scan">IDENTITY SCAN</string>

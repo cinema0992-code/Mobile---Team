@@ -1,13 +1,15 @@
 package com.pgh.ghosttable.data
 
 import com.pgh.ghosttable.data.game.GameEngine
+import com.pgh.ghosttable.data.remote.PlayerExtra
+import com.pgh.ghosttable.data.remote.RoomRepository
 
 /**
  * 앱 전체가 함께 쓰는 상태 (내 프로필 · 설정 · 들어간 방 · 진행 중인 게임).
  * [Ch4 object] 싱글톤 객체라서 어느 액티비티에서든 AppState.nick 처럼 바로 쓸 수 있다.
  *
- * 지금은 서버 없이 기기 안에서만 돌아가는 시뮬레이션이다.
- * Firebase 를 붙이면 이 내용이 Repository(데이터 담당) + ViewModel 로 나뉜다.
+ * 계정 · 성장 기록은 AccountStore(서버 users/{uid}), 게임방은 RoomRepository(서버 rooms/{코드})가 서버와 주고받고,
+ * 이 객체는 그 결과를 화면이 바로 읽을 수 있게 들고 있는다. (게임 진행 자체는 아직 이 기기 안에서만 돌아간다)
  */
 object AppState {
 
@@ -65,69 +67,76 @@ object AppState {
     var testSpeed = 1            // 테스트용 진행 속도 (1 = 기획서 시간 그대로, 4 = 4배 빠르게)
 
     // ---------- 대기실 · 게임 ----------
-    var room: WaitRoom? = null
+    var room: WaitRoom? = null          // 서버 방 상태의 복사본 (RoomRepository 가 갱신한다)
+    var roomExtras: List<PlayerExtra> = emptyList()   // room.players 와 같은 순서의 서버 정보 (준비 · 레벨 · 전적)
+    var roomPlaying = false             // 서버 방이 '게임 중' 인지
     var ready = false
     var role: RoleSession? = null
     var game: GameEngine? = null
     private var aiSeq = 0
 
     // ===== 게임방 =====
-    enum class JoinResult { OK, PLAYING, FULL, NOT_FOUND }
+    enum class JoinResult { OK, PLAYING, FULL, NOT_FOUND, ERROR }
 
-    fun joinRoom(r: RoomInfo): JoinResult {
-        if (r.playing) return JoinResult.PLAYING
-        if (r.count >= r.capacity) return JoinResult.FULL
-        val players = GameData.others.take(r.count).map { Player(it.first, it.second, Kind.HUMAN) } + me()
-        room = WaitRoom(r.code, r.name, r.capacity, hostIndex = 0, players = players, locked = r.locked)
-        ready = false
-        return JoinResult.OK
+    // 서버와 통신하므로 결과는 onResult 로 (메인 스레드에서) 돌려준다
+    fun joinRoom(r: RoomInfo, onResult: (JoinResult) -> Unit) {
+        if (r.playing) return onResult(JoinResult.PLAYING)
+        if (r.count >= r.capacity) return onResult(JoinResult.FULL)
+        RoomRepository.join(r.code, onResult)
     }
 
-    fun quickJoin(): JoinResult {
-        val r = GameData.rooms.firstOrNull { !it.playing && !it.locked && it.count < it.capacity }
-            ?: return JoinResult.NOT_FOUND
-        return joinRoom(r)
+    /** rooms: 지금 화면에 보이는 방 목록. 공개 · 대기 중 · 자리가 있는 방을 차례로 시도한다 */
+    fun quickJoin(rooms: List<RoomInfo>, onResult: (JoinResult) -> Unit) {
+        RoomRepository.quickJoin(rooms.filter { !it.playing && !it.locked && it.count < it.capacity }, onResult)
     }
 
-    fun joinByCode(code: String): JoinResult {
-        val r = GameData.rooms.find { it.code == code } ?: return JoinResult.NOT_FOUND
-        return joinRoom(r)
-    }
+    fun joinByCode(code: String, onResult: (JoinResult) -> Unit) = RoomRepository.join(code, onResult)
 
-    fun createRoom(name: String, capacity: Int, locked: Boolean) {
-        room = WaitRoom(Rules.randomCode(), name.ifBlank { "새 게임방" }, capacity, hostIndex = 0, players = listOf(me()), locked = locked)
-        ready = false
+    fun createRoom(name: String, capacity: Int, locked: Boolean, onResult: (JoinResult) -> Unit) {
+        RoomRepository.create(name.ifBlank { "새 게임방" }, capacity, locked, onResult)
     }
 
     fun leaveRoom() {
+        RoomRepository.leave()   // 서버에서 나가고(방장이면 다음 사람에게 넘김) room · ready 도 비운다
         room = null
         ready = false
         role = null
         game = null
     }
 
+    /** 내 준비 상태 바꾸기 (참가자) */
+    fun changeReady(value: Boolean) {
+        ready = value
+        RoomRepository.setReady(value)
+    }
+
     // ===== 대기실 (방장만 AI 추가·삭제) =====
     fun addAI() {
         val r = room ?: return
         if (!r.isHost || r.players.size >= r.capacity) return
-        room = r.copy(players = r.players + Rules.makeAI(aiSeq++, r.players.map { it.name }))
+        RoomRepository.addAIs(listOf(Rules.makeAI(aiSeq++, r.players.map { it.name })))
     }
 
-    /** @return 새로 들어온 AI 수 */
+    /** @return 새로 들어올 AI 수 (서버 반영은 잠시 뒤 화면에 나타난다) */
     fun fillAI(): Int {
         val r = room ?: return 0
         if (!r.isHost) return 0
-        val list = r.players.toMutableList()
-        while (list.size < r.capacity) list += Rules.makeAI(aiSeq++, list.map { it.name })
-        room = r.copy(players = list)
-        return list.size - r.players.size
+        val names = r.players.map { it.name }.toMutableList()
+        val added = mutableListOf<Player>()
+        while (names.size < r.capacity) {
+            val ai = Rules.makeAI(aiSeq++, names)
+            names += ai.name
+            added += ai
+        }
+        RoomRepository.addAIs(added)
+        return added.size
     }
 
     /** 방장이 다른 플레이어를 퇴장시킨다 (AI · 사람 모두) */
     fun kick(index: Int) {
         val r = room ?: return
         val p = r.players.getOrNull(index) ?: return
-        if (r.isHost && p.kind != Kind.ME) room = r.without(index)
+        if (r.isHost && p.kind != Kind.ME) RoomRepository.kick(index)
     }
 
     /** 방장이 다른 사람에게 방장을 넘긴다 (AI 제외). 나는 일반 참가자가 되어 다시 준비해야 한다 */
@@ -135,15 +144,14 @@ object AppState {
         val r = room ?: return
         val p = r.players.getOrNull(index) ?: return
         if (r.isHost && p.kind == Kind.HUMAN) {
-            room = r.copy(hostIndex = index)
             ready = false
+            RoomRepository.transferHost(index)
         }
     }
 
     fun clearAI() {
-        val r = room ?: return
-        val list = r.players.filter { it.kind != Kind.AI }
-        room = r.copy(players = list, hostIndex = list.indexOf(r.players[r.hostIndex]).coerceAtLeast(0))
+        if (room?.isHost != true) return
+        RoomRepository.clearAIs()
     }
 
     // ===== 역할 배정 =====
@@ -152,6 +160,7 @@ object AppState {
         val (seats, meIndex) = Rules.assign(r.players, forceTeam)
         game = null
         role = RoleSession(seats, meIndex)
+        if (r.isHost) RoomRepository.setPlaying(true)   // 목록에 '게임 중'으로 보이고 새로 들어올 수 없다 (role 을 먼저 정한 뒤에 알린다)
     }
 
     // ===== 인게임 =====
@@ -165,6 +174,7 @@ object AppState {
 
     /** 게임이 끝난 뒤 대기실로 돌아갈 때 */
     fun exitGame() {
+        RoomRepository.endGame()   // 방장: 방을 '대기 중'으로 되돌리고 모두의 준비 해제 / 참가자: 내 준비 해제
         game = null
         role = null
         ready = false

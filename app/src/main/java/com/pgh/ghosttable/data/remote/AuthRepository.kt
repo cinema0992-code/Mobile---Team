@@ -82,7 +82,7 @@ object AuthRepository {
      * 콘솔에서 만든 DB 가 미국 외 지역(예: 싱가포르)이고 google-services.json 에 firebase_url 이 없을 때만
      * 여기에 DB 주소(https://....firebasedatabase.app)를 적는다. 비워 두면 json 값을 쓴다.
      */
-    private const val DATABASE_URL = "https://ghosttable-default-rtdb.asia-southeast1.firebasedatabase.app/"
+    private const val DATABASE_URL = "https://ghosttable-default-rtdb.asia-southeast1.firebasedatabase.app"
 
     private const val EMAIL_DOMAIN = "ghosttable.app"
     private const val TIMEOUT_MS = 20_000L
@@ -114,7 +114,8 @@ object AuthRepository {
     private fun database(): FirebaseDatabase =
         if (DATABASE_URL.isBlank()) FirebaseDatabase.getInstance() else FirebaseDatabase.getInstance(DATABASE_URL)
 
-    private fun root(): DatabaseReference = database().reference
+    /** 방(RoomRepository) 등 다른 클래스가 같은 데이터베이스를 쓰도록 공개한다 */
+    internal fun root(): DatabaseReference = database().reference
 
     /** 로그인된 사용자의 uid (로그인 안 했거나 Firebase 가 준비 안 됐으면 null) */
     val currentUid: String?

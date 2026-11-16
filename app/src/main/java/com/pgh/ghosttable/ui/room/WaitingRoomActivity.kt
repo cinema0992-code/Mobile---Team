@@ -3,8 +3,6 @@ package com.pgh.ghosttable.ui.room
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.widget.GridLayout
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
@@ -17,6 +15,9 @@ import com.pgh.ghosttable.data.Kind
 import com.pgh.ghosttable.data.Player
 import com.pgh.ghosttable.data.Rules
 import com.pgh.ghosttable.data.WaitRoom
+import com.pgh.ghosttable.data.remote.RoomEnd
+import com.pgh.ghosttable.data.remote.RoomRepository
+import com.pgh.ghosttable.data.remote.RoomWatcher
 import com.pgh.ghosttable.databinding.ActivityWaitingRoomBinding
 import com.pgh.ghosttable.databinding.ItemSlotBinding
 import com.pgh.ghosttable.ui.common.applySystemBarPadding
@@ -27,11 +28,30 @@ import com.pgh.ghosttable.ui.common.show
 import com.pgh.ghosttable.ui.common.toast
 import com.pgh.ghosttable.ui.role.RoleActivity
 
-/** 04-1 대기실 */
+/** 04-1 대기실 (서버 rooms/{코드} 와 실시간으로 맞춰진다) */
 class WaitingRoomActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityWaitingRoomBinding
-    private val handler = Handler(Looper.getMainLooper())
+
+    /** 다른 사람이 들어오고 나가거나 준비를 바꾸면 RoomRepository 가 알려 준다 */
+    private val roomWatcher = object : RoomWatcher {
+        override fun onRoomChanged() {
+            if (AppState.room == null) finish() else render()
+        }
+
+        override fun onRoomEnded(reason: RoomEnd) {
+            toast(
+                getString(
+                    when (reason) {
+                        RoomEnd.KICKED -> R.string.toast_room_kicked
+                        RoomEnd.CLOSED -> R.string.toast_room_closed
+                        RoomEnd.FULL -> R.string.toast_room_full
+                    }
+                )
+            )
+            finish()
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -64,7 +84,13 @@ class WaitingRoomActivity : AppCompatActivity() {
             finish()
             return
         }
+        RoomRepository.watcher = roomWatcher
         render()
+    }
+
+    override fun onPause() {
+        if (RoomRepository.watcher === roomWatcher) RoomRepository.watcher = null
+        super.onPause()
     }
 
     /**
@@ -142,12 +168,14 @@ class WaitingRoomActivity : AppCompatActivity() {
             .show()
     }
 
-    /** 정보 보기 — 서버 연동 전이라 레벨·전적은 이름으로 만든 샘플 값 */
+    /** 정보 보기 — 사람은 서버에 저장된 레벨·전적, AI 는 이름으로 만든 샘플 값 */
     private fun showProfileInfo(room: WaitRoom, index: Int, p: Player) {
+        val extra = AppState.roomExtras.getOrNull(index)
         val seed = p.name.hashCode().let { if (it < 0) -it else it }
-        val level = 3 + seed % 28
-        val plays = 10 + seed % 90
-        val rate = 35 + seed % 30
+        val real = p.kind != Kind.AI && extra != null
+        val level = if (real) extra!!.level else 3 + seed % 28
+        val plays = if (real) extra!!.wins + extra.losses else 10 + seed % 90
+        val rate = if (real) (if (plays == 0) 0 else extra!!.wins * 100 / plays) else 35 + seed % 30
         val type = when {
             p.kind == Kind.AI -> getString(R.string.info_type_ai, p.persona)
             index == room.hostIndex -> getString(R.string.slot_host)
@@ -180,13 +208,18 @@ class WaitingRoomActivity : AppCompatActivity() {
         binding.txtAiCount.text = getString(R.string.room_ai_count, aiCount)
         binding.txtAiCount.show(aiCount > 0)
 
-        // 아래 큰 버튼: 방장은 '게임 시작', 참가자는 '준비 완료/취소'
+        // 아래 큰 버튼: 방장은 '게임 시작', 참가자는 '준비 완료/취소' (방장이 게임 중이면 기다리기만)
         if (room.isHost) {
             binding.btnMain.text = if (enough) getString(R.string.room_start, count) else getString(R.string.room_start_wait, count)
             binding.btnMain.isEnabled = true
             binding.btnMain.alpha = if (enough) 1f else 0.55f
+        } else if (AppState.roomPlaying) {
+            binding.btnMain.setText(R.string.room_in_game)
+            binding.btnMain.isEnabled = false
+            binding.btnMain.alpha = 0.55f
         } else {
             binding.btnMain.setText(if (AppState.ready) R.string.room_ready_cancel else R.string.room_ready)
+            binding.btnMain.isEnabled = true
             binding.btnMain.alpha = 1f
         }
     }
@@ -257,7 +290,8 @@ class WaitingRoomActivity : AppCompatActivity() {
             isHostPlayer -> Triple(R.string.tag_host, R.color.amber, R.color.on_amber)
             ai -> Triple(R.string.tag_ai, R.color.cyan_light, R.color.on_cyan)
             me -> Triple(if (AppState.ready) R.string.tag_ready else R.string.tag_you, R.color.cyan, R.color.on_cyan)
-            else -> Triple(R.string.tag_ready, R.color.green, R.color.on_green)
+            AppState.roomExtras.getOrNull(index)?.ready == true -> Triple(R.string.tag_ready, R.color.green, R.color.on_green)
+            else -> Triple(R.string.tag_wait, R.color.line, R.color.muted)
         }
         s.txtTag.show(true)
         s.txtTag.setText(tag)
@@ -280,19 +314,11 @@ class WaitingRoomActivity : AppCompatActivity() {
             }
             startRole()
         } else {
-            AppState.ready = !AppState.ready
+            if (AppState.roomPlaying) return
+            AppState.changeReady(!AppState.ready)
             render()
-            handler.removeCallbacksAndMessages(null)
-            if (AppState.ready) {
-                if (count < Rules.MIN_PLAYERS) {
-                    toast(getString(R.string.toast_waiting_more, Rules.MIN_PLAYERS - count))
-                } else {
-                    // 참가자 시점: 잠시 후 방장이 시작한 것처럼 진행 (서버 연동 전 시뮬레이션)
-                    handler.postDelayed({
-                        toast(getString(R.string.toast_host_started))
-                        startRole()
-                    }, 1400)
-                }
+            if (AppState.ready && count < Rules.MIN_PLAYERS) {
+                toast(getString(R.string.toast_waiting_more, Rules.MIN_PLAYERS - count))
             }
         }
     }
@@ -300,10 +326,5 @@ class WaitingRoomActivity : AppCompatActivity() {
     private fun startRole() {
         AppState.startRole()
         startActivity(Intent(this, RoleActivity::class.java))
-    }
-
-    override fun onPause() {
-        handler.removeCallbacksAndMessages(null)
-        super.onPause()
     }
 }

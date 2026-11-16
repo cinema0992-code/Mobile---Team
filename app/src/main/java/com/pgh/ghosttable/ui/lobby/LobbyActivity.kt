@@ -17,13 +17,14 @@ import com.pgh.ghosttable.R
 import com.pgh.ghosttable.data.AccountStore
 import com.pgh.ghosttable.data.AppState
 import com.pgh.ghosttable.data.GachaItem
-import com.pgh.ghosttable.data.GameData
 import com.pgh.ghosttable.data.LevelRules
 import com.pgh.ghosttable.data.Gender
 import com.pgh.ghosttable.data.Grade
 import com.pgh.ghosttable.data.RoomInfo
 import com.pgh.ghosttable.data.Rules
 import com.pgh.ghosttable.data.WardrobeSlot
+import com.pgh.ghosttable.data.remote.RoomRepository
+import com.pgh.ghosttable.data.remote.RoomsWatch
 import com.pgh.ghosttable.databinding.ActivityLobbyBinding
 import com.pgh.ghosttable.databinding.ItemGachaCardBinding
 import com.pgh.ghosttable.databinding.ItemRoomBinding
@@ -52,6 +53,10 @@ class LobbyActivity : AppCompatActivity() {
     private var roomFilter = 0    // 0 전체 · 1 대기중 · 2 공개방만
     private var capacity = 6      // 방 만들기 인원 (최소 인원 6명판 기준)
     private var lastPullTen = false
+
+    private var rooms: List<RoomInfo> = emptyList()   // 서버에서 실시간으로 받는 방 목록
+    private var roomsWatch: RoomsWatch? = null
+    private var joining = false                       // 입장 · 방 만들기 요청이 서버 응답을 기다리는 중
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -121,6 +126,24 @@ class LobbyActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         refreshProfile()   // 대기실·게임에서 돌아왔을 때 최신 정보로 다시 그림
+        watchRooms()       // 화면이 보이는 동안만 방 목록을 실시간으로 받는다
+    }
+
+    override fun onPause() {
+        roomsWatch?.stop()
+        roomsWatch = null
+        super.onPause()
+    }
+
+    private fun watchRooms() {
+        roomsWatch?.stop()
+        roomsWatch = RoomRepository.observeRooms(
+            onChange = { list ->
+                rooms = list
+                renderRooms()
+            },
+            onError = { toast(getString(R.string.toast_server_error)) }
+        )
     }
 
     // ================= 페이지 전환 · 좌우 스와이프 =================
@@ -277,7 +300,7 @@ class LobbyActivity : AppCompatActivity() {
 
     private fun setupRooms() {
         val r = binding.pageRooms
-        r.btnQuick.setOnClickListener { if (!blockedByPenalty()) handleJoin(AppState.quickJoin()) }
+        r.btnQuick.setOnClickListener { if (!blockedByPenalty()) requestJoin { done -> AppState.quickJoin(rooms, done) } }
         r.btnCreate.setOnClickListener { if (!blockedByPenalty()) openCreateSheet() }
         r.btnCode.setOnClickListener { if (!blockedByPenalty()) openCodeSheet() }
         r.chipAll.setOnClickListener { setFilter(0) }
@@ -298,13 +321,13 @@ class LobbyActivity : AppCompatActivity() {
         r.chipWaiting.isSelected = roomFilter == 1
         r.chipPublic.isSelected = roomFilter == 2
 
-        val rooms = GameData.rooms.filter {
+        val shown = rooms.filter {
             roomFilter == 0 || (roomFilter == 1 && !it.playing) || (roomFilter == 2 && !it.locked)
         }
-        r.txtRoomCount.text = getString(R.string.rooms_count, rooms.size)
+        r.txtRoomCount.text = getString(R.string.rooms_count, shown.size)
 
         r.roomList.removeAllViews()
-        for (room in rooms) {
+        for (room in shown) {
             // [Ch6 뷰 바인딩 이름 규칙] item_room.xml → ItemRoomBinding
             val item = ItemRoomBinding.inflate(layoutInflater, r.roomList, false)
             bindRoom(item, room)
@@ -315,7 +338,7 @@ class LobbyActivity : AppCompatActivity() {
                         toast(getString(R.string.toast_room_locked))
                         openCodeSheet()
                     }
-                    else -> handleJoin(AppState.joinRoom(room))
+                    else -> requestJoin { done -> AppState.joinRoom(room, done) }
                 }
             }
             r.roomList.addView(item.root)
@@ -350,12 +373,23 @@ class LobbyActivity : AppCompatActivity() {
         }
     }
 
+    /** 서버에 입장 · 방 만들기를 요청한다. 응답이 올 때까지 다른 요청은 무시해서 두 번 눌러도 한 번만 처리된다 */
+    private fun requestJoin(request: ((AppState.JoinResult) -> Unit) -> Unit) {
+        if (joining) return
+        joining = true
+        request { result ->
+            joining = false
+            if (!isFinishing && !isDestroyed) handleJoin(result)
+        }
+    }
+
     private fun handleJoin(result: AppState.JoinResult) {
         when (result) {
             AppState.JoinResult.OK -> openWaitingRoom()
             AppState.JoinResult.PLAYING -> toast(getString(R.string.toast_room_playing))
             AppState.JoinResult.FULL -> toast(getString(R.string.toast_room_full))
             AppState.JoinResult.NOT_FOUND -> toast(getString(R.string.toast_no_room))
+            AppState.JoinResult.ERROR -> toast(getString(R.string.toast_server_error))
         }
     }
 
@@ -379,8 +413,9 @@ class LobbyActivity : AppCompatActivity() {
             s.txtCapacity.text = capacity.toString()
         }
         s.btnCreate.setOnClickListener {
-            AppState.createRoom(s.editName.text.toString(), capacity, s.groupPrivacy.checkedRadioButtonId == R.id.radioPrivate)
-            openWaitingRoom()
+            val name = s.editName.text.toString()
+            val locked = s.groupPrivacy.checkedRadioButtonId == R.id.radioPrivate
+            requestJoin { done -> AppState.createRoom(name, capacity, locked, done) }
         }
     }
 
@@ -401,13 +436,18 @@ class LobbyActivity : AppCompatActivity() {
             s.editCode.setBackgroundResource(if (ok) R.drawable.bg_input_ok else R.drawable.bg_input)
         }
         s.btnEnter.setOnClickListener {
+            if (joining) return@setOnClickListener
+            joining = true
             val code = s.editCode.text.toString().uppercase()
-            val result = AppState.joinByCode(code)
-            if (result == AppState.JoinResult.NOT_FOUND) {
-                s.txtError.setText(R.string.code_error_not_found)
-                s.editCode.setBackgroundResource(R.drawable.bg_input_error)
-            } else {
-                handleJoin(result)
+            AppState.joinByCode(code) { result ->
+                joining = false
+                if (isFinishing || isDestroyed) return@joinByCode
+                if (result == AppState.JoinResult.NOT_FOUND) {
+                    s.txtError.setText(R.string.code_error_not_found)
+                    s.editCode.setBackgroundResource(R.drawable.bg_input_error)
+                } else {
+                    handleJoin(result)
+                }
             }
         }
     }

@@ -130,6 +130,7 @@ object RoomRepository {
                     val snap = parse(code, child) ?: continue
                     if (snap.entries.none { it.human }) {
                         ref.child(code).removeValue()
+                        AuthRepository.root().child(DbPaths.GAMES).child(code).removeValue()   // 방이 지워진 뒤에 게임 기록도 정리 (규칙이 허용)
                         continue
                     }
                     found += snap
@@ -337,14 +338,17 @@ object RoomRepository {
             ref.child(RoomKey.HOST_UID).setValue(uid)
         }
 
-        // 새 방장이 됐는데 방이 '게임 중'으로 남아 있으면(이전 방장이 게임 중 나감) 대기 중으로 되돌린다
-        if (snap.hostUid == uid && snap.playing && AppState.role == null && AppState.game == null) {
+        // 새 방장이 됐는데 방이 '게임 중'으로 남아 있으면(이전 방장이 게임 중 나감) 대기 중으로 되돌리고, 그 판의 기록도 지운다.
+        // (내가 방금 게임을 시작한 방장이면 GameSession.hostingGame 이 true 라서 건드리지 않는다)
+        if (snap.hostUid == uid && snap.playing && !GameSession.hostingGame) {
             ref.child(RoomKey.STATUS).setValue(RoomStatus.WAITING)
+            GameSession.removeGameRecord(code)
         }
 
         current = snap
         publish(snap, uid, me)
         guard?.finish(AppState.JoinResult.OK)
+        GameSession.onRoomChanged(code, snap.hostUid, snap.playing, snap.entries.filter { it.human }.map { it.id }.toSet())
         watcher?.onRoomChanged()
     }
 
@@ -371,6 +375,7 @@ object RoomRepository {
     private fun roomEnded(reason: RoomEnd) {
         detach()
         clearMirror()
+        GameSession.onRoomLost()   // 게임 중이었다면 중단 처리 (화면이 알아서 로비로 돌아간다)
         watcher?.onRoomEnded(reason)
     }
 
@@ -392,6 +397,7 @@ object RoomRepository {
         current = null
         myUid = null
         takeoverFor = null
+        GameSession.forgetRoom()
     }
 
     // ================= 대기실 동작 (방장 · 참가자) =================

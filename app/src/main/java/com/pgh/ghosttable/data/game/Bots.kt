@@ -17,7 +17,7 @@ class Bots(private val g: GameEngine, private val random: Random) {
     private val claimedPolice = mutableSetOf<Int>()
     private val pendingClaims = ArrayDeque<Msg>()
 
-    private fun isBot(i: Int) = i != g.meIndex
+    private fun isBot(i: Int) = i !in g.humans   // 사람이 앉은 좌석이 아니면 AI
     private fun bots() = g.aliveList().filter { isBot(it) }
     private fun <T> List<T>.pickOrNull(): T? = if (isEmpty()) null else this[random.nextInt(size)]
 
@@ -116,10 +116,10 @@ class Bots(private val g: GameEngine, private val random: Random) {
         return Msg(speaker, line.replace("{t}", g.seats[target].nick))
     }
 
-    /** 내 말에 대한 대답 */
-    fun reply(): Msg? {
+    /** 사람의 말에 대한 대답 (toNick = 말한 사람의 게임 속 닉네임) */
+    fun reply(toNick: String = g.me.nick): Msg? {
         val speaker = bots().pickOrNull() ?: return null
-        return Msg(speaker, GameData.replyLines.pickOrNull()!!.replace("{me}", g.me.nick))
+        return Msg(speaker, GameData.replyLines.pickOrNull()!!.replace("{me}", toNick))
     }
 
     /** 밤 마피아 채팅 */
@@ -137,7 +137,7 @@ class Bots(private val g: GameEngine, private val random: Random) {
 
     // ---------------- 투표 ----------------
     fun fillVotes() {
-        val myVote = g.votes[g.meIndex]
+        val myVote = g.humans.sorted().firstNotNullOfOrNull { g.votes[it] }   // 사람이 던진 표 (봇이 따라 던질 수 있다)
         bots().forEach { b ->
             if (b in g.votes) return@forEach
             val maf = g.seats[b].isMafia

@@ -148,6 +148,14 @@ object AccountStore {
         prefs(context).edit().putBoolean(KEY_IN_GAME, inGame).apply()
     }
 
+    /** 게임 도중에 스스로 나갔다 (사망 후 나가기 등): 탈주로 처리해 지금부터 5분 동안 게임에 참가할 수 없다 */
+    fun desert(context: Context) {
+        prefs(context).edit()
+            .putBoolean(KEY_IN_GAME, false)
+            .putLong(KEY_BAN_UNTIL, System.currentTimeMillis() + PENALTY_MILLIS)
+            .apply()
+    }
+
     /** 남은 게임 참가 금지 시간 (없으면 0) */
     fun banLeftMillis(context: Context) =
         (prefs(context).getLong(KEY_BAN_UNTIL, 0L) - System.currentTimeMillis()).coerceAtLeast(0L)

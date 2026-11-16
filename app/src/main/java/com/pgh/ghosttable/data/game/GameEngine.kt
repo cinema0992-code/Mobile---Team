@@ -11,11 +11,36 @@ import kotlin.random.Random
  *
  * 화면은 엔진에 '내 선택'만 전달하고, 단계가 끝날 때 endPhase() 를 부른다.
  * AI 플레이어의 결정은 Bots 가 단계가 끝날 때 채운다.
+ *
+ * 여러 사람이 같이 할 때(3단계):
+ *  - 방장 기기가 이 엔진을 진짜로 돌린다. humanSeats = 사람이 앉은 좌석 전부 (나머지는 Bots 가 대신한다).
+ *    참가자의 입력은 applyInput() 으로 들어온다.
+ *  - 참가자 기기는 '거울' 엔진을 가진다. 방장이 보낸 상태를 mirrorPublic / mirrorPrivate 로 덮어쓰고,
+ *    내 입력은 화면이 부르는 같은 함수로 먼저 반영하면서 inputSink 로 방장에게 전달한다.
  */
-class GameEngine(initialSeats: List<Seat>, val meIndex: Int, seed: Long = System.currentTimeMillis()) {
+class GameEngine(
+    initialSeats: List<Seat>,
+    val meIndex: Int,
+    seed: Long = System.currentTimeMillis(),
+    humanSeats: Set<Int> = setOf(meIndex)
+) {
 
     private val random = Random(seed)
     val bots = Bots(this, random)
+
+    /** 사람이 앉은 좌석. 사람이 나가면 여기서 빠지고 그 자리는 AI 가 이어받는다 */
+    val humans = humanSeats.toMutableSet()
+
+    /**
+     * 내가 한 행동이 성공할 때마다 불린다.
+     *  - 참가자(거울) 기기: 방장에게 입력을 보내는 통로
+     *  - 방장 기기: '상태가 바뀌었으니 서버에 올려라' 신호 (AI 의 행동 · 참가자 입력을 반영할 때도 불린다)
+     *  - 혼자 하는 판: null
+     */
+    var inputSink: ((GameInput) -> Unit)? = null
+
+    /** 참가자 기기의 거울 엔진이면 true. 채팅은 방장이 되돌려 준 것만 화면에 나타난다 (내 말이 두 번 보이지 않게) */
+    var isMirror = false
 
     // ================= 상태 =================
     val seats = initialSeats.toMutableList()
@@ -106,16 +131,84 @@ class GameEngine(initialSeats: List<Seat>, val meIndex: Int, seed: Long = System
 
     fun ownedOf(i: Int): List<String> = owned[i].orEmpty()
 
-    /** 사람 플레이어(나)가 이번 단계 입력을 끝냈는지 → 끝났으면 남은 시간을 기다리지 않고 넘어간다 */
+    /**
+     * 살아 있는 사람 플레이어 모두가 이번 단계 입력을 끝냈는지 → 끝났으면 남은 시간을 기다리지 않고 넘어간다.
+     * 살아 있는 사람이 없으면(전부 사망) 토론 단계가 아닌 한 바로 넘어간다.
+     */
     fun humanDone(): Boolean {
-        if (!me.alive) return !phase.isTalk
+        val alivePeople = humans.filter { alive(it) }
+        if (alivePeople.isEmpty()) return !phase.isTalk
         return when (phase) {
-            Phase.REP_VOTE -> meIndex in repVotes
-            Phase.NIGHT -> meIndex in nightDone
-            Phase.MORNING -> meIndex in picked || offers[meIndex].isNullOrEmpty()
-            Phase.VOTE -> meIndex in votes
+            Phase.REP_VOTE -> alivePeople.all { it in repVotes }
+            Phase.NIGHT -> alivePeople.all { it in nightDone }
+            Phase.MORNING -> alivePeople.all { it in picked || offers[it].isNullOrEmpty() }
+            Phase.VOTE -> alivePeople.all { it in votes }
             else -> false
         }
+    }
+
+    // ================= 여러 기기: 입력 받기 · 거울 =================
+
+    /**
+     * 방장 기기: 참가자(actor 번 좌석)가 보낸 입력을 반영한다.
+     * 서버에서 온 값은 믿지 않는다 — 좌석 번호 범위와 사망 여부를 먼저 확인하고, 나머지 검사는 각 함수가 한다.
+     */
+    fun applyInput(actor: Int, input: GameInput) {
+        if (actor !in seats.indices) return
+        if (!alive(actor) && input !is GameInput.Chat) return
+        fun ok(t: Int?) = t == null || t in seats.indices
+        when (input) {
+            is GameInput.VoteRep -> if (ok(input.target)) voteRep(actor, input.target)
+            GameInput.SubmitNight -> submitNight(actor)
+            GameInput.UseDoubleVote -> useDoubleVote(actor)
+            is GameInput.UseBribe -> if (ok(input.target)) useBribe(actor, input.target)
+            is GameInput.Vote -> if (ok(input.target)) vote(actor, input.target)
+            is GameInput.SetKillVote -> if (ok(input.target)) setKillVote(actor, input.target)
+            is GameInput.SetNightAction -> if (ok(input.target)) setNightAction(actor, input.target)
+            is GameInput.ToggleNightAugment -> toggleNightAugment(actor, input.id)
+            is GameInput.TraceWipe -> if (ok(input.house)) useTraceWipe(actor, input.house)
+            is GameInput.Gift -> if (ok(input.to)) giveAugment(actor, input.to, input.id)
+            is GameInput.Pick -> pick(actor, input.id)
+            is GameInput.Chat -> send(actor, input.text, input.channel)
+        }
+    }
+
+    /** 참가자 기기(거울): 방장이 보낸 공개 상태로 덮어쓴다 */
+    fun mirrorPublic(p: PublicState) {
+        val changed = p.phase != phase || p.day != day
+        phase = p.phase
+        day = p.day
+        rep = p.rep
+        winner = p.winner
+        lastEject = p.lastEject
+        // 단계가 바뀌면 지난 단계에 내가 고른 것을 지운다 (아침의 증강 목록은 개인 상태가 그대로 채운다)
+        if (changed) when (p.phase) {
+            Phase.REP_VOTE -> repVotes.clear()
+            Phase.NIGHT -> { nightActions.clear(); killVotes.clear(); activeTonight.clear(); augmentTargets.clear(); nightDone.clear() }
+            Phase.VOTE -> { votes.clear(); doubleVoters.clear(); bribes.clear() }
+            else -> {}
+        }
+        p.alive.forEachIndexed { i, a -> if (i < seats.size && seats[i].alive != a) seats[i] = seats[i].copy(alive = a) }
+        revealedReporter.clear(); revealedReporter.addAll(p.revealedReporter)
+        revealedJob.clear(); revealedJob.addAll(p.revealedJobs.keys)
+        p.revealedJobs.forEach { (i, tj) -> if (i < seats.size) seats[i] = seats[i].copy(team = tj.first, job = tj.second) }
+        ejectedRobot.clear(); ejectedRobot.putAll(p.ejectedRobot)
+        morningPublic.clear(); morningPublic.addAll(p.morningPublic)
+        p.reveal?.forEachIndexed { i, r ->
+            if (i < seats.size) seats[i] = seats[i].copy(player = seats[i].player.copy(name = r.name), team = r.team, job = r.job)
+        }
+    }
+
+    /** 참가자 기기(거울): 방장이 나에게만 보낸 상태로 덮어쓴다 */
+    fun mirrorPrivate(p: PrivateState) {
+        owned[meIndex] = p.owned.toMutableList()
+        if (p.offers.isEmpty()) offers.remove(meIndex) else offers[meIndex] = p.offers
+        val pk = p.picked
+        if (pk == null) picked.remove(meIndex) else picked[meIndex] = pk
+        morningPrivate[meIndex] = p.morningPrivate.toMutableList()
+        history[meIndex] = p.history.toMutableList()
+        p.mafiaMsgs?.let { mafiaMsgs.clear(); mafiaMsgs.addAll(it) }
+        if (p.chatBoost) chatBoost += meIndex else chatBoost -= meIndex
     }
 
     // ================= 진행 =================
@@ -187,7 +280,10 @@ class GameEngine(initialSeats: List<Seat>, val meIndex: Int, seed: Long = System
     // ================= 첫날: 대표 선출 =================
 
     fun voteRep(voter: Int, target: Int?) {
-        if (phase == Phase.REP_VOTE && alive(voter)) repVotes[voter] = target
+        if (phase == Phase.REP_VOTE && alive(voter)) {
+            repVotes[voter] = target
+            inputSink?.invoke(GameInput.VoteRep(target))
+        }
     }
 
     private fun electRep() {
@@ -204,11 +300,17 @@ class GameEngine(initialSeats: List<Seat>, val meIndex: Int, seed: Long = System
 
     fun setNightAction(actor: Int, target: Int) {
         val type = actionTypeOf(actor) ?: return
-        if (phase == Phase.NIGHT && target in validTargets(actor, type)) nightActions[actor] = NightAction(type, target)
+        if (phase == Phase.NIGHT && target in validTargets(actor, type)) {
+            nightActions[actor] = NightAction(type, target)
+            inputSink?.invoke(GameInput.SetNightAction(target))
+        }
     }
 
     fun setKillVote(voter: Int, target: Int) {
-        if (phase == Phase.NIGHT && voter in killers() && target in killTargets()) killVotes[voter] = target
+        if (phase == Phase.NIGHT && voter in killers() && target in killTargets()) {
+            killVotes[voter] = target
+            inputSink?.invoke(GameInput.SetKillVote(target))
+        }
     }
 
     /** 밤에 쓰는 1회성 증강 켜기/끄기 */
@@ -217,6 +319,7 @@ class GameEngine(initialSeats: List<Seat>, val meIndex: Int, seed: Long = System
         val set = activeTonight.getOrPut(i) { mutableSetOf() }
         if (!set.remove(id)) set += id
         if (id !in set) augmentTargets.remove(i)
+        inputSink?.invoke(GameInput.ToggleNightAugment(id))
     }
 
     /** 흔적 청소: 기록을 지울 집을 정하고 켠다 */
@@ -224,6 +327,7 @@ class GameEngine(initialSeats: List<Seat>, val meIndex: Int, seed: Long = System
         if (phase != Phase.NIGHT || AugmentId.TRACE_WIPE !in ownedOf(i) || !alive(house)) return
         activeTonight.getOrPut(i) { mutableSetOf() } += AugmentId.TRACE_WIPE
         augmentTargets[i] = house
+        inputSink?.invoke(GameInput.TraceWipe(house))
     }
 
     /** 헌금으로 넘길 수 있는 내 증강 (헌금 자신은 제외) */
@@ -240,10 +344,14 @@ class GameEngine(initialSeats: List<Seat>, val meIndex: Int, seed: Long = System
         owned.getOrPut(to) { mutableListOf() } += id
         history.getOrPut(from) { mutableListOf() } += Notice.GiftSent(to, id)
         note(to, Notice.GiftReceived(from, id))
+        inputSink?.invoke(GameInput.Gift(to, id))
     }
 
     fun submitNight(i: Int) {
-        if (phase == Phase.NIGHT) nightDone += i
+        if (phase == Phase.NIGHT) {
+            nightDone += i
+            inputSink?.invoke(GameInput.SubmitNight)
+        }
     }
 
     private fun note(i: Int, n: Notice) {
@@ -379,6 +487,7 @@ class GameEngine(initialSeats: List<Seat>, val meIndex: Int, seed: Long = System
         picked[i] = id
         owned.getOrPut(i) { mutableListOf() } += id
         history.getOrPut(i) { mutableListOf() } += Notice.AugmentGained(id)
+        inputSink?.invoke(GameInput.Pick(id))
     }
 
     // ================= 낮 채팅 =================
@@ -395,11 +504,12 @@ class GameEngine(initialSeats: List<Seat>, val meIndex: Int, seed: Long = System
         val t = text.trim()
         if (t.isEmpty() || channelFor(i) != channel) return false
         val m = Msg(i, t.take(chatLimit(i)))
-        when (channel) {
+        if (!isMirror) when (channel) {
             Channel.PUBLIC -> publicMsgs += m
             Channel.MAFIA -> mafiaMsgs += m
             Channel.DEAD -> deadMsgs += m
         }
+        inputSink?.invoke(GameInput.Chat(t, channel))
         return true
     }
 
@@ -414,13 +524,17 @@ class GameEngine(initialSeats: List<Seat>, val meIndex: Int, seed: Long = System
     // ================= 투표 · 방출 =================
 
     fun vote(voter: Int, target: Int?) {
-        if (phase == Phase.VOTE && alive(voter) && (target == null || (alive(target) && target != voter))) votes[voter] = target
+        if (phase == Phase.VOTE && alive(voter) && (target == null || (alive(target) && target != voter))) {
+            votes[voter] = target
+            inputSink?.invoke(GameInput.Vote(target))
+        }
     }
 
     fun useDoubleVote(i: Int) {
         if (phase == Phase.VOTE && AugmentId.DOUBLE_VOTE in ownedOf(i) && i !in doubleVoters) {
             owned[i]?.remove(AugmentId.DOUBLE_VOTE)
             doubleVoters += i
+            inputSink?.invoke(GameInput.UseDoubleVote)
         }
     }
 
@@ -428,6 +542,7 @@ class GameEngine(initialSeats: List<Seat>, val meIndex: Int, seed: Long = System
         if (phase == Phase.VOTE && AugmentId.BRIBE in ownedOf(i) && alive(target) && i !in bribes) {
             owned[i]?.remove(AugmentId.BRIBE)
             bribes[i] = target
+            inputSink?.invoke(GameInput.UseBribe(target))
         }
     }
 

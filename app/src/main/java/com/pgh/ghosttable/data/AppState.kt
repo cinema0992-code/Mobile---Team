@@ -1,6 +1,7 @@
 package com.pgh.ghosttable.data
 
 import com.pgh.ghosttable.data.game.GameEngine
+import com.pgh.ghosttable.data.remote.GameSession
 import com.pgh.ghosttable.data.remote.PlayerExtra
 import com.pgh.ghosttable.data.remote.RoomRepository
 
@@ -8,8 +9,9 @@ import com.pgh.ghosttable.data.remote.RoomRepository
  * 앱 전체가 함께 쓰는 상태 (내 프로필 · 설정 · 들어간 방 · 진행 중인 게임).
  * [Ch4 object] 싱글톤 객체라서 어느 액티비티에서든 AppState.nick 처럼 바로 쓸 수 있다.
  *
- * 계정 · 성장 기록은 AccountStore(서버 users/{uid}), 게임방은 RoomRepository(서버 rooms/{코드})가 서버와 주고받고,
- * 이 객체는 그 결과를 화면이 바로 읽을 수 있게 들고 있는다. (게임 진행 자체는 아직 이 기기 안에서만 돌아간다)
+ * 계정 · 성장 기록은 AccountStore(서버 users/{uid}), 게임방은 RoomRepository(서버 rooms/{코드}),
+ * 한 판의 진행은 GameSession(서버 games/{코드})이 서버와 주고받고, 이 객체는 그 결과를 화면이 바로 읽을 수 있게 들고 있는다.
+ * (게임 규칙 계산은 방장 기기의 GameEngine 하나만 한다. 참가자 기기의 game 은 서버 상태를 비추는 '거울'이다)
  */
 object AppState {
 
@@ -97,6 +99,7 @@ object AppState {
     }
 
     fun leaveRoom() {
+        GameSession.reset()      // 게임 중이었다면 동기화를 끊고 (방장이면) 서버의 이번 판 기록을 지운다
         RoomRepository.leave()   // 서버에서 나가고(방장이면 다음 사람에게 넘김) room · ready 도 비운다
         room = null
         ready = false
@@ -155,25 +158,50 @@ object AppState {
     }
 
     // ===== 역할 배정 =====
-    fun startRole() {
-        val r = room ?: return
+    /**
+     * 방장이 게임을 시작한다. 역할을 나누고 서버(games/{코드})에 올린 뒤에야 방을 '게임 중'으로 바꾼다
+     * (참가자가 읽을 데이터가 먼저 있어야 하므로). 서버 통신이 실패하면 onResult(false) 이고 아무것도 시작되지 않는다.
+     */
+    fun startRole(onResult: (Boolean) -> Unit) {
+        val r = room
+        if (r == null || !r.isHost) return onResult(false)
         val (seats, meIndex) = Rules.assign(r.players, forceTeam)
+        // 사람 좌석 번호 → uid (room.players 와 roomExtras 는 같은 순서)
+        val humanUids = r.players.indices
+            .filter { r.players[it].kind != Kind.AI }
+            .mapNotNull { i -> roomExtras.getOrNull(i)?.let { i to it.id } }
+            .toMap()
+        if (humanUids[meIndex] == null) return onResult(false)
         game = null
-        role = RoleSession(seats, meIndex)
-        if (r.isHost) RoomRepository.setPlaying(true)   // 목록에 '게임 중'으로 보이고 새로 들어올 수 없다 (role 을 먼저 정한 뒤에 알린다)
+        role = null
+        GameSession.hostBegin(r.code, seats, humanUids) { ok ->
+            if (ok) {
+                role = RoleSession(seats, meIndex)
+                RoomRepository.setPlaying(true)   // 목록에 '게임 중'으로 보이고 새로 들어올 수 없다
+            }
+            onResult(ok)
+        }
     }
 
     // ===== 인게임 =====
     /** 역할 배정 결과로 게임 엔진을 만들고 첫 단계(대표 선출)를 시작한다 */
     fun startGame() {
         val rs = role ?: return
-        game = GameEngine(rs.seats, rs.meIndex).also { it.start() }
+        game = if (GameSession.isGuest) {
+            GameSession.guestEngine(rs)   // 참가자: 서버 상태를 비추는 거울 (start() 하지 않는다)
+        } else {
+            GameEngine(rs.seats, rs.meIndex, humanSeats = GameSession.hostHumanSeats() + rs.meIndex).also {
+                it.start()
+                GameSession.hostAttach(it)
+            }
+        }
         lastReward = null
         role = null
     }
 
     /** 게임이 끝난 뒤 대기실로 돌아갈 때 */
     fun exitGame() {
+        GameSession.reset()   // 방장이면 서버의 이번 판 기록을 지운다 (방을 '대기 중'으로 돌리기 전에)
         RoomRepository.endGame()   // 방장: 방을 '대기 중'으로 되돌리고 모두의 준비 해제 / 참가자: 내 준비 해제
         game = null
         role = null

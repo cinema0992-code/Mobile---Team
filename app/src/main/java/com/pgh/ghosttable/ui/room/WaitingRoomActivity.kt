@@ -15,6 +15,7 @@ import com.pgh.ghosttable.data.Kind
 import com.pgh.ghosttable.data.Player
 import com.pgh.ghosttable.data.Rules
 import com.pgh.ghosttable.data.WaitRoom
+import com.pgh.ghosttable.data.remote.GameSession
 import com.pgh.ghosttable.data.remote.RoomEnd
 import com.pgh.ghosttable.data.remote.RoomRepository
 import com.pgh.ghosttable.data.remote.RoomWatcher
@@ -32,6 +33,7 @@ import com.pgh.ghosttable.ui.role.RoleActivity
 class WaitingRoomActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityWaitingRoomBinding
+    private var starting = false   // 방장이 '게임 시작'을 누르고 서버 응답을 기다리는 중
 
     /** 다른 사람이 들어오고 나가거나 준비를 바꾸면 RoomRepository 가 알려 준다 */
     private val roomWatcher = object : RoomWatcher {
@@ -85,12 +87,22 @@ class WaitingRoomActivity : AppCompatActivity() {
             return
         }
         RoomRepository.watcher = roomWatcher
+        // 방장이 게임을 시작하면 참가자 기기는 서버에서 내 역할을 읽어 와서 알려 준다 → 역할 배정 화면으로
+        GameSession.onGameStart = { openRoleForGuest() }
         render()
+        openRoleForGuest()   // 화면이 가려져 있는 동안 역할을 이미 받아 왔다면 지금 연다
     }
 
     override fun onPause() {
         if (RoomRepository.watcher === roomWatcher) RoomRepository.watcher = null
+        GameSession.onGameStart = null
         super.onPause()
+    }
+
+    private fun openRoleForGuest() {
+        if (!GameSession.isGuest || AppState.role == null || AppState.game != null) return
+        if (!lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) return
+        startActivity(Intent(this, RoleActivity::class.java))
     }
 
     /**
@@ -312,6 +324,15 @@ class WaitingRoomActivity : AppCompatActivity() {
                 toast(getString(R.string.toast_need_players, count))
                 return
             }
+            if (starting) return
+            // 준비하지 않은 참가자가 있으면 시작하지 않는다 (게임 도중에 갑자기 끌려 들어오지 않도록)
+            val notReady = AppState.roomExtras.withIndex().any { (i, e) ->
+                room.players.getOrNull(i)?.kind == Kind.HUMAN && !e.ready
+            }
+            if (notReady) {
+                toast(getString(R.string.toast_not_all_ready))
+                return
+            }
             startRole()
         } else {
             if (AppState.roomPlaying) return
@@ -324,7 +345,17 @@ class WaitingRoomActivity : AppCompatActivity() {
     }
 
     private fun startRole() {
-        AppState.startRole()
-        startActivity(Intent(this, RoleActivity::class.java))
+        starting = true
+        binding.btnMain.isEnabled = false
+        AppState.startRole { ok ->
+            starting = false
+            if (isFinishing || isDestroyed) return@startRole
+            if (ok) {
+                startActivity(Intent(this, RoleActivity::class.java))
+            } else {
+                toast(getString(R.string.toast_start_failed))
+                render()
+            }
+        }
     }
 }

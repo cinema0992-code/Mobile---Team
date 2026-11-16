@@ -26,9 +26,11 @@ import com.pgh.ghosttable.data.game.AugmentId
 import com.pgh.ghosttable.data.game.AugmentRepo
 import com.pgh.ghosttable.data.game.Channel
 import com.pgh.ghosttable.data.game.GameEngine
+import com.pgh.ghosttable.data.game.GameInput
 import com.pgh.ghosttable.data.game.Msg
 import com.pgh.ghosttable.data.game.Notice
 import com.pgh.ghosttable.data.game.Phase
+import com.pgh.ghosttable.data.remote.GameSession
 import com.pgh.ghosttable.databinding.ActivityGameBinding
 import com.pgh.ghosttable.databinding.ItemAugmentCardBinding
 import com.pgh.ghosttable.databinding.ItemAugmentToggleBinding
@@ -50,6 +52,9 @@ import kotlin.random.Random
 /**
  * 07 인게임 — 기획서 1-2 진행 루프를 한 판 끝까지 진행한다.
  * 게임 규칙은 GameEngine(data/game)이 맡고, 이 화면은 그리기와 내 입력 전달만 한다.
+ *
+ * 여러 기기로 할 때: 방장 기기만 단계를 넘기고 AI 를 움직인다(엔진을 돌린다). 참가자 기기의 엔진은 서버 상태를 비추는 거울이라
+ * 단계 넘기기 · AI 채팅 · 일찍 끝내기는 하지 않고, 서버에서 새 상태가 오면 다시 그리기만 한다. (GameSession 참고)
  */
 class GameActivity : AppCompatActivity() {
 
@@ -68,6 +73,37 @@ class GameActivity : AppCompatActivity() {
 
     private val g: GameEngine? get() = AppState.game
 
+    /** 참가자 기기인지 (방장 · 혼자 하는 판이면 false) */
+    private val isGuest get() = GameSession.isGuest
+
+    private val sessionListener = object : GameSession.Listener {
+        /** 참가자: 서버 상태가 새로 왔다. 새 단계면 타이머부터 다시 시작한다 */
+        override fun onChanged(phaseChanged: Boolean) {
+            if (phaseChanged) enterPhase() else render()
+        }
+
+        /** 방장: 참가자가 한 행동이 반영됐다 */
+        override fun onRemoteInput(seat: Int, input: GameInput) {
+            val game = g ?: return
+            if (input is GameInput.Chat && input.channel == Channel.PUBLIC) botReplyAfterChat(game, game.seats[seat].nick)
+            if (binding.chatContainer.isShown) renderChat(game)
+            checkEarlyEnd()
+        }
+
+        /** 방장: 사람이 나가서 AI 가 이어받았다 → 남은 사람이 모두 끝냈는지 다시 본다 */
+        override fun onHumansChanged() = checkEarlyEnd()
+
+        /** 방장이 나갔거나 방이 사라졌다: 이 판은 중단. 보상도 벌칙도 없다 */
+        override fun onAborted() {
+            timer?.cancel()
+            handler.removeCallbacksAndMessages(null)
+            AccountStore.setInGame(this@GameActivity, false)
+            toast(getString(if (AppState.room == null) R.string.toast_game_aborted_room else R.string.toast_game_aborted))
+            AppState.exitGame()
+            finish()
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -81,6 +117,7 @@ class GameActivity : AppCompatActivity() {
         binding.btnMyRole.setOnClickListener { showMyRoleDialog(game) }
         binding.btnDeadLeave.setOnClickListener { confirmDeadLeave(game) }
         binding.btnSkipTime.setOnClickListener { advance() }   // 테스트용
+        if (isGuest) binding.btnSkipTime.show(false)           // 단계는 방장만 넘긴다
         binding.tabFirst.setOnClickListener { tab = 0; render() }
         binding.tabSecond.setOnClickListener { tab = 1; render() }
         binding.groupPickMode.setOnCheckedChangeListener { _, id ->
@@ -123,6 +160,7 @@ class GameActivity : AppCompatActivity() {
         })
 
         enterPhase()
+        GameSession.attach(sessionListener)   // 화면이 다 준비된 뒤에 연결한다 (중단 알림이 바로 올 수도 있다)
     }
 
     // ================= 단계 진행 =================
@@ -142,10 +180,12 @@ class GameActivity : AppCompatActivity() {
         binding.blackoutOverlay.root.show(false)
 
         if (game.phase != Phase.END) {
-            phaseSeconds = maxOf(1, game.phase.seconds / AppState.testSpeed)
+            // 참가자는 방장이 정한 시간(방장의 진행 속도 설정 반영)을 그대로 쓴다
+            phaseSeconds = if (isGuest) GameSession.phaseSeconds else maxOf(1, game.phase.seconds / AppState.testSpeed)
             timeLeft = phaseSeconds
-            scheduleChatter()
+            if (!isGuest) scheduleChatter()
         }
+        if (!isGuest) GameSession.hostPhaseStarted(phaseSeconds)   // 방장: 새 단계를 서버에 올린다 (참가자 화면이 따라온다)
         if (AppState.vibrate) vibrate(150)   // [Ch10 진동] 단계가 바뀌면 짧게 진동
         render()
         // 밤은 정전 연출이 끝난 뒤부터 시간을 잰다
@@ -159,7 +199,9 @@ class GameActivity : AppCompatActivity() {
                     timeLeft = ((millisUntilFinished + 999) / 1000).toInt()
                     renderTopBar(game)
                 }
-                override fun onFinish() = advance()
+                override fun onFinish() {
+                    if (!isGuest) advance()   // 참가자는 방장이 단계를 넘겨 줄 때까지 기다린다
+                }
             }.start()
         }
         checkEarlyEnd()
@@ -190,6 +232,7 @@ class GameActivity : AppCompatActivity() {
 
     /** 현재 단계를 끝내고 다음 단계로 */
     private fun advance() {
+        if (isGuest) return
         val game = g ?: return
         if (game.phase == Phase.END) return
         game.endPhase()
@@ -198,6 +241,7 @@ class GameActivity : AppCompatActivity() {
 
     /** 내 입력이 끝났으면 남은 시간을 기다리지 않고 넘어간다 (기획서 2-3 '전원이 제출하면 즉시 넘김') */
     private fun checkEarlyEnd() {
+        if (isGuest) return   // 방장이 판단한다
         val game = g ?: return
         if (game.phase !in listOf(Phase.REP_VOTE, Phase.NIGHT, Phase.MORNING, Phase.VOTE)) return
         if (!game.humanDone()) return
@@ -215,6 +259,7 @@ class GameActivity : AppCompatActivity() {
                 else -> {}
             }
             if (Random.nextDouble() < 0.12) game.bots.deadChatter()?.let { game.postBot(Channel.DEAD, it) }
+            GameSession.markDirty()   // AI 가 한 말도 참가자에게 보낸다
             if (binding.chatContainer.isShown) renderChat(game)
             if (game.phase.isTalk || game.phase == Phase.NIGHT) scheduleChatter()
         }, 1700L + Random.nextLong(1800L))
@@ -256,10 +301,17 @@ class GameActivity : AppCompatActivity() {
         val channel = currentChannel(game) ?: return
         if (!game.send(game.meIndex, binding.editChat.text.toString(), channel)) return
         binding.editChat.setText("")
-        renderChat(game)
-        if (channel == Channel.PUBLIC && Random.nextDouble() < 0.6) handler.postDelayed({
+        renderChat(game)   // 참가자 기기는 방장이 되돌려 준 뒤에 내 말이 나타난다
+        if (!isGuest && channel == Channel.PUBLIC) botReplyAfterChat(game, game.me.nick)
+    }
+
+    /** 사람이 공개 채팅을 하면 AI 가 가끔 대답한다 (방장 기기만 AI 를 움직인다) */
+    private fun botReplyAfterChat(game: GameEngine, toNick: String) {
+        if (isGuest || Random.nextDouble() >= 0.6) return
+        handler.postDelayed({
             if (g?.phase?.isTalk == true) {
-                game.bots.reply()?.let { game.postBot(Channel.PUBLIC, it) }
+                game.bots.reply(toNick)?.let { game.postBot(Channel.PUBLIC, it) }
+                GameSession.markDirty()
                 if (binding.chatContainer.isShown) renderChat(game)
             }
         }, 900)
@@ -744,6 +796,7 @@ class GameActivity : AppCompatActivity() {
         if (e.out == game.meIndex) parts += getString(R.string.result_me_out)
         r.txtTally.text = parts.joinToString(" · ")
         r.btnNext.setText(if (game.winner != null) R.string.result_see_end else R.string.result_to_night)
+        r.btnNext.show(!isGuest)   // 다음 단계로는 방장만 넘긴다
     }
 
     private fun grantReward(game: GameEngine, winner: Team) =
@@ -753,24 +806,49 @@ class GameActivity : AppCompatActivity() {
             AccountStore.setInGame(this, false)   // 끝까지 마쳤으니 탈주 아님
         }
 
-    /** 사망 후 나가기: 남은 판을 끝까지 진행해 전적 · 경험치를 반영하고 로비로 */
+    /**
+     * 사망 후 나가기.
+     *  - 혼자(AI 와) 하는 판: 남은 판을 끝까지 진행해 전적 · 경험치를 반영하고 로비로
+     *  - 방장이고 다른 사람이 있다: 모두에게 판이 중단된다 (보상 · 벌칙 없음)
+     *  - 참가자: 탈주로 처리 (5분 참가 금지, 보상 없음)
+     */
     private fun confirmDeadLeave(game: GameEngine) {
-        AlertDialog.Builder(this)
-            .setTitle(R.string.dead_leave_title)
-            .setMessage(R.string.dead_leave_message)
-            .setPositiveButton(R.string.leave_ok) { _, _ ->
-                timer?.cancel()
-                handler.removeCallbacksAndMessages(null)
-                game.playToEnd()
-                val reward = game.winner?.let { grantReward(game, it) }
-                if (reward != null) {
-                    toast(getString(if (reward.win) R.string.dead_leave_win else R.string.dead_leave_lose, reward.exp))
+        val builder = AlertDialog.Builder(this).setTitle(R.string.dead_leave_title).setNegativeButton(R.string.dialog_cancel, null)
+        when {
+            isGuest -> builder
+                .setMessage(R.string.dead_leave_guest_message)
+                .setPositiveButton(R.string.dead_leave_guest_ok) { _, _ ->
+                    timer?.cancel()
+                    handler.removeCallbacksAndMessages(null)
+                    AccountStore.desert(this)
+                    toast(getString(R.string.toast_deserted))
+                    AppState.leaveRoom()
+                    finish()
                 }
-                AppState.leaveRoom()
-                finish()
-            }
-            .setNegativeButton(R.string.dialog_cancel, null)
-            .show()
+            game.humans.any { it != game.meIndex } -> builder
+                .setMessage(R.string.dead_leave_host_message)
+                .setPositiveButton(R.string.dead_leave_host_ok) { _, _ ->
+                    timer?.cancel()
+                    handler.removeCallbacksAndMessages(null)
+                    AccountStore.setInGame(this, false)
+                    AppState.leaveRoom()   // 방장 권한은 다른 사람에게 넘어가고, 남은 사람들의 화면에는 '중단' 이 알려진다
+                    finish()
+                }
+            else -> builder
+                .setMessage(R.string.dead_leave_message)
+                .setPositiveButton(R.string.leave_ok) { _, _ ->
+                    timer?.cancel()
+                    handler.removeCallbacksAndMessages(null)
+                    game.playToEnd()
+                    val reward = game.winner?.let { grantReward(game, it) }
+                    if (reward != null) {
+                        toast(getString(if (reward.win) R.string.dead_leave_win else R.string.dead_leave_lose, reward.exp))
+                    }
+                    AppState.leaveRoom()
+                    finish()
+                }
+        }
+        builder.show()
     }
 
     private fun renderEnd(game: GameEngine) {
@@ -869,6 +947,7 @@ class GameActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        GameSession.detach(sessionListener)
         timer?.cancel()
         handler.removeCallbacksAndMessages(null)
         super.onDestroy()

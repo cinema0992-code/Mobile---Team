@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 3단계(여러 기기 게임)에서 추가된 문구. 기존 strings.xml 은 건드리지 않고 이 파일만 추가한다 -->
+<resources>
+    <string name="dead_leave_host_message">사망했지만 지금 나가면 이 판은 모두에게 중단됩니다. 다른 참가자들은 전적·경험치를 받지 못하고(벌칙도 없음), 방장도 보상 없이 대기실로 돌아갑니다.</string>
+    <string name="dead_leave_guest_message">사망했더라도 판이 끝나기 전에 나가면 탈주로 처리됩니다. 지금부터 5분 동안 게임에 참가할 수 없고, 이번 판의 보상도 받지 못합니다. 판이 끝날 때까지 지켜보면 보상을 받아요.</string>
+    <string name="dead_leave_guest_ok">탈주하고 나가기</string>
+    <string name="dead_leave_host_ok">게임 중단하고 나가기</string>
+    <string name="toast_deserted">탈주로 처리되었습니다. 5분 동안 게임에 참가할 수 없어요.</string>
+    <string name="toast_game_aborted">방장이 나가거나 연결이 끊겨 게임이 중단되었어요. 보상과 벌칙은 없어요.</string>
+    <string name="toast_game_aborted_room">방이 사라져 게임이 중단되었어요. 보상과 벌칙은 없어요.</string>
+    <string name="toast_start_failed">서버와 통신하지 못해 시작하지 못했어요. 잠시 뒤 다시 시도해 주세요.</string>
+    <string name="toast_not_all_ready">아직 준비하지 않은 사람이 있어요.</string>
+</resources>

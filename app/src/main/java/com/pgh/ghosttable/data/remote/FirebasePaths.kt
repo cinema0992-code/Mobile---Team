@@ -9,6 +9,7 @@ object DbPaths {
     const val USERS = "users"          // users/{uid}
     const val NICKNAMES = "nicknames"  // nicknames/{소문자 닉네임} = uid
     const val ROOMS = "rooms"          // rooms/{방 코드}
+    const val GAMES = "games"          // games/{방 코드}  (진행 중인 한 판의 상태)
 }
 
 /** users/{uid} 아래의 필드 */
@@ -64,4 +65,29 @@ object AiKey {
     const val GENDER = "gender"
     const val PERSONA = "persona"
     const val JOINED_AT = "joinedAt"
+}
+
+/**
+ * games/{코드} 아래의 구조 (방장 기기가 게임을 진행하고, 참가자 기기는 입력만 보낸다)
+ *   meta                       시작 때 한 번: 좌석 정보(게임 속 닉네임 · 성별 · 사람인지) · 시작 시각
+ *   state                      모두가 보는 공개 상태 (단계 · 생존 · 공지 …). 방장만 쓴다
+ *   chat/public · chat/dead    전체 채팅 · 사망자 채팅 (한 줄에 하나, 키는 0 으로 채운 번호)
+ *   priv/{uid}/role            내 역할 (시작 때 한 번) — 본인만 읽는다
+ *   priv/{uid}/dyn             내 증강 · 선택지 · 개인 알림 · (마피아) 마피아 채팅 — 본인만 읽는다
+ *   inputs/{키}                참가자가 방장에게 보내는 입력. 방장이 읽고 지운다
+ *   ready/{uid}                역할 확인을 마쳤는지
+ */
+object GameKey {
+    const val META = "meta"
+    const val STATE = "state"
+    const val CHAT = "chat"
+    const val PUBLIC = "public"
+    const val DEAD = "dead"
+    const val PRIV = "priv"
+    const val ROLE = "role"
+    const val DYN = "dyn"
+    const val INPUTS = "inputs"
+    const val READY = "ready"
+    const val SEATS = "seats"
+    const val STARTED_AT = "startedAt"
 }

@@ -5,6 +5,7 @@ import android.content.res.ColorStateList
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.view.animation.AnimationUtils
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
@@ -15,22 +16,39 @@ import com.pgh.ghosttable.data.AppState
 import com.pgh.ghosttable.data.GameData
 import com.pgh.ghosttable.data.RolePhase
 import com.pgh.ghosttable.data.RoleSession
+import com.pgh.ghosttable.data.remote.GameSession
 import com.pgh.ghosttable.databinding.ActivityRoleBinding
 import com.pgh.ghosttable.databinding.ItemTeammateBinding
 import com.pgh.ghosttable.ui.common.applySystemBarPadding
 import com.pgh.ghosttable.ui.common.color
 import com.pgh.ghosttable.ui.common.loadAugments
 import com.pgh.ghosttable.ui.common.show
+import com.pgh.ghosttable.ui.common.toast
 import com.pgh.ghosttable.ui.game.GameActivity
 
 /** 06 역할 배정 */
 class RoleActivity : AppCompatActivity() {
+
+    private companion object {
+        const val CONFIRM_TIMEOUT_MS = 45_000L   // 방장은 이만큼 기다려도 확인 안 한 사람이 있으면 그냥 시작한다
+    }
 
     private lateinit var binding: ActivityRoleBinding
     private val handler = Handler(Looper.getMainLooper())
 
     private val session get() = AppState.role
     private var teamRevealed = false
+    private var waitStartedAt = 0L
+
+    /** 방장이 나가거나 방이 사라져서 이 판이 중단되면 대기실(또는 로비)로 돌아간다 */
+    private val sessionListener = object : GameSession.Listener {
+        override fun onAborted() {
+            AccountStore.setInGame(this@RoleActivity, false)   // 중단된 판이라 탈주가 아니다
+            toast(getString(if (AppState.room == null) R.string.toast_game_aborted_room else R.string.toast_game_aborted))
+            AppState.exitGame()
+            finish()
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -40,10 +58,12 @@ class RoleActivity : AppCompatActivity() {
         binding.root.applySystemBarPadding()
 
         if (session != null) AccountStore.setInGame(this, true)   // 이제부터 앱을 끄면 탈주
+        GameSession.attach(sessionListener)
 
         // 연출이 끝나 직업 이름이 나온 뒤에만 넘어갈 수 있다
         binding.phaseTeam.setOnClickListener { if (teamRevealed) setPhase(RolePhase.JOB) }
         binding.btnConfirm.setOnClickListener {
+            GameSession.confirmRole()   // 서버에 '확인했어요' 를 알린다
             AppState.role = session?.copy(phase = RolePhase.WAIT, confirmed = 1)
             render()
         }
@@ -175,21 +195,42 @@ class RoleActivity : AppCompatActivity() {
         }
     }
 
-    // ④ 다른 플레이어 확인 대기 (0.26초마다 1명씩 확인한 것처럼). 전원이 확인하면 자동으로 게임 시작
+    // ④ 다른 플레이어 확인 대기. 사람은 서버에서 '확인했어요' 가 올 때, AI 는 처음부터 확인한 것으로 센다.
+    //    방장: 모두 확인하면(또는 45초가 지나면) 자동으로 게임 시작 / 참가자: 방장이 게임을 시작하면 들어간다
     private fun renderWait(rs: RoleSession) {
         val total = rs.seats.size
+        if (waitStartedAt == 0L) waitStartedAt = SystemClock.elapsedRealtime()
         val done = rs.confirmed >= total
         binding.txtWaitEn.setText(if (done) R.string.role_ready_en else R.string.role_waiting_en)
         binding.txtWait.setText(if (done) R.string.role_ready else R.string.role_waiting)
         binding.progressWait.max = total
         binding.progressWait.progress = rs.confirmed
         binding.txtWaitCount.text = getString(R.string.role_progress, rs.confirmed, total)
-        if (done) {
-            handler.postDelayed({ enterGame() }, 900)
-        } else handler.postDelayed({
-            AppState.role = session?.let { it.copy(confirmed = it.confirmed + 1) }
-            render()
-        }, 260)
+        if (done) handler.postDelayed({ tryEnterGame() }, 900) else handler.postDelayed({ stepWait() }, 260)
+    }
+
+    /** 0.26초마다 한 칸씩 채운다 (서버에서 확인된 인원까지) */
+    private fun stepWait() {
+        val rs = session ?: return
+        val total = rs.seats.size
+        val real = GameSession.confirmedCount(total)
+        val timedOut = !GameSession.isGuest && SystemClock.elapsedRealtime() - waitStartedAt > CONFIRM_TIMEOUT_MS
+        val next = when {
+            timedOut || (GameSession.isGuest && GameSession.guestStarted) -> total   // 방장이 이미 시작했다
+            rs.confirmed < real -> rs.confirmed + 1
+            else -> rs.confirmed
+        }
+        if (next != rs.confirmed) AppState.role = rs.copy(confirmed = next)
+        render()
+    }
+
+    private fun tryEnterGame() {
+        if (session == null) return
+        if (GameSession.isGuest && !GameSession.guestStarted) {   // 방장이 시작하기를 기다린다
+            handler.postDelayed({ tryEnterGame() }, 300)
+            return
+        }
+        enterGame()
     }
 
     private fun enterGame() {
@@ -201,6 +242,7 @@ class RoleActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        GameSession.detach(sessionListener)
         handler.removeCallbacksAndMessages(null)
         super.onDestroy()
     }

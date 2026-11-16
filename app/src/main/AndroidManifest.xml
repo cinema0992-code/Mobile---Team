@@ -5,6 +5,10 @@
     <!-- [Ch10 퍼미션] 단계가 바뀔 때 진동 알림 (normal 수준이라 자동 허용) -->
     <uses-permission android:name="android.permission.VIBRATE" />
 
+    <!-- Firebase(로그인 · 데이터베이스) 통신. 둘 다 normal 수준이라 자동 허용 -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -15,11 +19,12 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.GhostTable">
 
-        <!-- 01·02 타이틀 + 로그인 (앱 시작 화면) -->
+        <!-- 01·02 타이틀 + 로그인·회원가입 (앱 시작 화면). 키보드가 올라와도 입력칸이 보이게 adjustResize -->
         <activity
             android:name=".ui.title.TitleActivity"
             android:exported="true"
-            android:screenOrientation="portrait">
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

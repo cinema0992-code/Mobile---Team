@@ -30,6 +30,8 @@ import com.pgh.ghosttable.data.game.GameInput
 import com.pgh.ghosttable.data.game.Msg
 import com.pgh.ghosttable.data.game.Notice
 import com.pgh.ghosttable.data.game.Phase
+import com.pgh.ghosttable.data.llm.BotTalker
+import com.pgh.ghosttable.data.llm.LlmFactory
 import com.pgh.ghosttable.data.remote.GameSession
 import com.pgh.ghosttable.databinding.ActivityGameBinding
 import com.pgh.ghosttable.databinding.ItemAugmentCardBinding
@@ -65,6 +67,9 @@ class GameActivity : AppCompatActivity() {
     private var timeLeft = 0
     private var phaseSeconds = 1
 
+    /** AI 대사 담당 (방장 · 혼자 하는 판만). 키가 없으면 미리 써 둔 문장으로 대신한다 */
+    private var botTalker: BotTalker? = null
+
     private var tab = 0                  // 0 = 진행 화면, 1 = 마피아 채팅 / 사망자 채팅
     private var killMode = true          // 마피아 로봇의 밤: 킬 투표 고르는 중인지
     private var pickSel: Int? = null     // 대표 선출 · 투표에서 고른 대상
@@ -85,7 +90,7 @@ class GameActivity : AppCompatActivity() {
         /** 방장: 참가자가 한 행동이 반영됐다 */
         override fun onRemoteInput(seat: Int, input: GameInput) {
             val game = g ?: return
-            if (input is GameInput.Chat && input.channel == Channel.PUBLIC) botReplyAfterChat(game, game.seats[seat].nick)
+            if (input is GameInput.Chat && input.channel == Channel.PUBLIC) botReplyAfterChat(game, seat, input.text)
             if (binding.chatContainer.isShown) renderChat(game)
             checkEarlyEnd()
         }
@@ -96,6 +101,7 @@ class GameActivity : AppCompatActivity() {
         /** 방장이 나갔거나 방이 사라졌다: 이 판은 중단. 보상도 벌칙도 없다 */
         override fun onAborted() {
             timer?.cancel()
+            botTalker?.cancel()
             handler.removeCallbacksAndMessages(null)
             AccountStore.setInGame(this@GameActivity, false)
             toast(getString(if (AppState.room == null) R.string.toast_game_aborted_room else R.string.toast_game_aborted))
@@ -113,6 +119,21 @@ class GameActivity : AppCompatActivity() {
         text = NoticeText(this)
 
         val game = g ?: run { finish(); return }
+
+        if (!isGuest) {
+            botTalker = BotTalker(
+                client = LlmFactory.create(this),
+                emit = { channel, msg ->
+                    val cur = g
+                    if (cur != null && cur === game) {
+                        cur.postBot(channel, msg)
+                        GameSession.markDirty()   // AI 가 한 말도 참가자에게 보낸다
+                        if (binding.chatContainer.isShown) renderChat(cur)
+                    }
+                },
+                log = { android.util.Log.w("BotTalker", it) }
+            )
+        }
 
         binding.btnMyRole.setOnClickListener { showMyRoleDialog(game) }
         binding.btnDeadLeave.setOnClickListener { confirmDeadLeave(game) }
@@ -183,7 +204,10 @@ class GameActivity : AppCompatActivity() {
             // 참가자는 방장이 정한 시간(방장의 진행 속도 설정 반영)을 그대로 쓴다
             phaseSeconds = if (isGuest) GameSession.phaseSeconds else maxOf(1, game.phase.seconds / AppState.testSpeed)
             timeLeft = phaseSeconds
-            if (!isGuest) scheduleChatter()
+            if (!isGuest) {
+                botTalker?.onPhaseStart(game)   // 이번 단계의 대화는 여기서부터
+                scheduleChatter()
+            }
         }
         if (!isGuest) GameSession.hostPhaseStarted(phaseSeconds)   // 방장: 새 단계를 서버에 올린다 (참가자 화면이 따라온다)
         if (AppState.vibrate) vibrate(150)   // [Ch10 진동] 단계가 바뀌면 짧게 진동
@@ -254,11 +278,10 @@ class GameActivity : AppCompatActivity() {
         handler.postDelayed({
             val game = g ?: return@postDelayed
             when (game.phase) {
-                Phase.REP_TALK, Phase.DAY -> game.bots.dayChatter()?.let { game.postBot(Channel.PUBLIC, it) }
-                Phase.NIGHT -> if (Random.nextDouble() < 0.35) game.bots.mafiaChatter()?.let { game.postBot(Channel.MAFIA, it) }
+                Phase.REP_TALK, Phase.DAY -> botTalker?.talkDay(game)
+                Phase.NIGHT -> if (Random.nextDouble() < 0.35) botTalker?.talkMafia(game)
                 else -> {}
             }
-            if (Random.nextDouble() < 0.12) game.bots.deadChatter()?.let { game.postBot(Channel.DEAD, it) }
             GameSession.markDirty()   // AI 가 한 말도 참가자에게 보낸다
             if (binding.chatContainer.isShown) renderChat(game)
             if (game.phase.isTalk || game.phase == Phase.NIGHT) scheduleChatter()
@@ -299,21 +322,18 @@ class GameActivity : AppCompatActivity() {
 
     private fun send(game: GameEngine) {
         val channel = currentChannel(game) ?: return
-        if (!game.send(game.meIndex, binding.editChat.text.toString(), channel)) return
+        val said = binding.editChat.text.toString()
+        if (!game.send(game.meIndex, said, channel)) return
         binding.editChat.setText("")
         renderChat(game)   // 참가자 기기는 방장이 되돌려 준 뒤에 내 말이 나타난다
-        if (!isGuest && channel == Channel.PUBLIC) botReplyAfterChat(game, game.me.nick)
+        if (!isGuest && channel == Channel.PUBLIC) botReplyAfterChat(game, game.meIndex, said)
     }
 
     /** 사람이 공개 채팅을 하면 AI 가 가끔 대답한다 (방장 기기만 AI 를 움직인다) */
-    private fun botReplyAfterChat(game: GameEngine, toNick: String) {
+    private fun botReplyAfterChat(game: GameEngine, humanSeat: Int, said: String) {
         if (isGuest || Random.nextDouble() >= 0.6) return
         handler.postDelayed({
-            if (g?.phase?.isTalk == true) {
-                game.bots.reply(toNick)?.let { game.postBot(Channel.PUBLIC, it) }
-                GameSession.markDirty()
-                if (binding.chatContainer.isShown) renderChat(game)
-            }
+            if (g === game && game.phase.isTalk) botTalker?.replyTo(game, humanSeat, said)
         }, 900)
     }
 
@@ -948,6 +968,7 @@ class GameActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         GameSession.detach(sessionListener)
+        botTalker?.cancel()
         timer?.cancel()
         handler.removeCallbacksAndMessages(null)
         super.onDestroy()

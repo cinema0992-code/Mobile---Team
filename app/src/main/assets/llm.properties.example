@@ -1,0 +1,6 @@
+# 이 파일을 복사해서 같은 폴더에 'llm.properties' 로 저장하고 키를 넣으세요. (llm.properties 는 git 에 올리지 마세요)
+# 키가 없으면 AI 는 미리 써 둔 문장으로 말합니다 (게임은 정상 동작).
+LLM_API_KEY=여기에_API_키
+# 선택 (기본값: claude-haiku-5-5 / low)
+#LLM_MODEL=claude-haiku-5-5
+#LLM_EFFORT=low

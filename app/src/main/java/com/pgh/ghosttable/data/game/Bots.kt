@@ -116,6 +116,34 @@ class Bots(private val g: GameEngine, private val random: Random) {
         return Msg(speaker, line.replace("{t}", g.seats[target].nick))
     }
 
+    // ---------------- LLM 대사용 도우미 (BotTalker 가 쓴다 — 판단은 여전히 이 클래스의 규칙이 한다) ----------------
+
+    /** 아직 말하지 않은 경찰 주장(조사 결과 공개)이 있는가. 있으면 규칙 기반 문장을 그대로 쓴다 (사실과 어긋나면 안 되므로) */
+    fun hasPendingClaim() = pendingClaims.any { g.alive(it.who) }
+
+    /** 대기 중인 경찰 주장 한 건을 꺼낸다 (죽은 사람의 주장은 버린다). 없으면 null. 샘플 대사는 섞지 않는다 */
+    fun popClaim(): Msg? {
+        while (true) {
+            val c = pendingClaims.removeFirstOrNull() ?: return null
+            if (g.alive(c.who)) return c
+        }
+    }
+
+    fun pickDaySpeaker(): Int? = bots().pickOrNull()
+    fun pickReplySpeaker(): Int? = bots().pickOrNull()
+    fun pickMafiaSpeaker(): Int? = g.killers().filter { isBot(it) }.pickOrNull()
+
+    /**
+     * 이 봇이 지금 가장 의심하는 사람 (투표 규칙과 같은 기준). 의심할 근거가 없으면 null.
+     * LLM 에게 알려 줘서 대사가 실제 투표와 어긋나지 않게 한다.
+     */
+    fun suspectOf(b: Int): Int? {
+        val maf = g.seats[b].isMafia
+        val candidates = g.aliveList().filter { it != b && !(maf && g.seats[it].isMafia) }
+        val best = candidates.maxOfOrNull { suspicion[it] ?: 0 } ?: return null
+        return if (best > 0) candidates.filter { (suspicion[it] ?: 0) == best }.pickOrNull() else null
+    }
+
     /** 사람의 말에 대한 대답 (toNick = 말한 사람의 게임 속 닉네임) */
     fun reply(toNick: String = g.me.nick): Msg? {
         val speaker = bots().pickOrNull() ?: return null

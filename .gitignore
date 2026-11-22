@@ -36,3 +36,6 @@ google-services.json
 # Kotlin / 기타
 .kotlin/
 .DS_Store
+
+# 클로드 api 키 파일
+llm.properties
